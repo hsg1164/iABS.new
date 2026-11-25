@@ -172,27 +172,22 @@ export default function App() {
 
   useEffect(() => {
     let dead = false;
+    let busy = false;
     const load = async () => {
+      if (dead || busy || document.visibilityState === "hidden") return;
+      busy = true;
       try {
-        const rows = await fetchBotrixLeaderboard(true);
+        const rows = await fetchBotrixLeaderboard();
         const mapped: Legend[] = rows.map((x: any) => ({ n: x.name, lv: Number(x.level) || 1, xp: Number(x.xp) || 0, h: Math.max(0, (Number(x.watchtime) || 0) / 3600) }));
         if (!dead) { setData(mapped); setLoading(false); }
-        for (let i = 0; i < mapped.length; i += 8) {
-          const batch = await Promise.all(mapped.slice(i, i + 8).map(async (p) => {
-            try {
-              const r = await fetch(`/api/kick?endpoint=${encodeURIComponent(`https://kick.com/api/v2/channels/${p.n}`)}`);
-              const j = await r.json();
-              return { n: p.n, a: j?.user?.profile_pic || "" };
-            } catch { return { n: p.n, a: "" }; }
-          }));
-          if (dead) return;
-          setData((prev) => prev.map((p) => { const hit = batch.find((x) => x.n.toLowerCase() === p.n.toLowerCase()); return hit?.a ? { ...p, a: hit.a } : p; }));
-        }
       } catch { if (!dead) setLoading(false); }
+      finally { busy = false; }
     };
     load();
     const timer = window.setInterval(load, 5 * 60 * 1000);
-    return () => { dead = true; window.clearInterval(timer); };
+    const onVisibility = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { dead = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibility); };
   }, []);
 
   const [headRef, headSeen] = useInView<HTMLDivElement>();
@@ -210,6 +205,34 @@ export default function App() {
     return (s ? sort : sort.slice(3)).filter((d) => !s || d.n.toLowerCase().includes(s));
   }, [q, sort]);
   const vis = all.slice(0, shown);
+  const visibleKey = vis.map((person) => person.n.toLowerCase()).join("\0");
+  const avatarRequests = useRef(new Set<string>());
+  useEffect(() => {
+    const visibleNames = new Set(visibleKey.split("\0").filter(Boolean));
+    const missing = data.filter((person) => visibleNames.has(person.n.toLowerCase()) && !person.a && !avatarRequests.current.has(person.n.toLowerCase()));
+    if (!missing.length) return;
+    missing.forEach((person) => avatarRequests.current.add(person.n.toLowerCase()));
+    let dead = false;
+    const idle = window.setTimeout(async () => {
+      const avatars = await Promise.all(missing.map(async (person) => {
+        try {
+          const endpoint = `https://kick.com/api/v2/channels/${person.n}`;
+          const response = await fetch(`/api/kick?endpoint=${encodeURIComponent(endpoint)}`);
+          if (!response.ok) return null;
+          const json = await response.json();
+          const avatar = json?.user?.profile_pic;
+          return typeof avatar === "string" && avatar ? { name: person.n.toLowerCase(), avatar } : null;
+        } catch { return null; }
+      }));
+      if (dead) return;
+      const byName = new Map(avatars.filter(Boolean).map((entry) => [entry!.name, entry!.avatar]));
+      if (byName.size) setData((prev) => prev.map((person) => {
+        const avatar = byName.get(person.n.toLowerCase());
+        return avatar ? { ...person, a: avatar } : person;
+      }));
+    }, 250);
+    return () => { dead = true; window.clearTimeout(idle); };
+  }, [visibleKey, data]);
   const curData = cur ? data.find((d) => d.n === cur) ?? null : null;
 
   const close = useCallback(() => setCur(null), []);

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { Language } from '../types';
+import moderatorProfiles from './moderatorProfiles.json';
 import './ModeratorsSection.css';
 
 // ============================================================
@@ -49,38 +50,11 @@ interface ModProfile {
   live: boolean;
 }
 
-const CACHE_KEY = 'iabs_mods_cache_v3';
-const LEGACY_CACHE_KEY = 'iabs_mods_cache_v2';
-const CACHE_TTL_MS = 30 * 60 * 1000;
-const REFRESH_MS = 10 * 60 * 1000;
-
-/**
- * يضبط مقاس صورة البانر من CDN.
- * المقاسات المتاحة فعلياً عند pbs.twimg.com: 1500x500 (59KB) · 600x200 (15KB) · 300x100 (6KB)
- * Anything else يرجع 404 — لذلك نحصرها هنا ومعها fallback عند فشل التحميل.
- */
-const BANNER_SIZES = ['1500x500', '600x200', '300x100'] as const;
-
-const stripBannerSize = (url: string): string => url.split('?')[0].replace(/\/$/, '').replace(/\/(1500x500|600x200|300x100|normal)$/, '');
-
-const bannerAt = (url: string, size: typeof BANNER_SIZES[number]): string => {
-  if (!url) return '';
-  return `${stripBannerSize(url)}/${size}`;
-};
-
-const imageVariants = (url: string, kind: 'avatar' | 'banner'): string[] => {
-  if (!url) return [];
-  if (kind === 'banner') return [bannerAt(url, '1500x500'), bannerAt(url, '600x200'), bannerAt(url, '300x100')].filter(Boolean);
-  const base = url.replace(/_(normal|200x200|400x400)\./, '.');
-  return [url, url.replace('_200x200.', '_400x400.'), url.replace('_200x200.', '_normal.'), base].filter(Boolean);
-};
-
-const RemoteImage: React.FC<{ src: string; kind: 'avatar' | 'banner'; alt?: string; className?: string; fallback: React.ReactNode }> = ({ src, kind, alt = '', className, fallback }) => {
-  const sources = imageVariants(src, kind);
-  const [index, setIndex] = useState(0);
-  useEffect(() => setIndex(0), [src]);
-  if (!sources[index]) return <>{fallback}</>;
-  return <img className={className} src={sources[index]} alt={alt} loading="lazy" onError={() => setIndex((i) => i + 1)} />;
+const LocalImage: React.FC<{ src: string; alt?: string; className?: string; fallback: React.ReactNode }> = ({ src, alt = '', className, fallback }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (!src || failed) return <>{fallback}</>;
+  return <img className={className} src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 };
 
 const compact = (n: number | null | undefined) => {
@@ -89,69 +63,6 @@ const compact = (n: number | null | undefined) => {
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return `${n}`;
 };
-
-async function fetchJson(url: string, timeoutMs = 10000): Promise<any> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// Layer 1: our server proxy (no CORS issues) → Layer 2: direct FixTweet → Layer 3: static fallback
-async function fetchMod(handle: string): Promise<ModProfile | null> {
-  const target = `https://api.fxtwitter.com/${handle}`;
-  let user: any = null;
-  try {
-    const via = await fetchJson('/api/kick?endpoint=' + encodeURIComponent(target));
-    user = via?.user || null;
-  } catch {
-    /* fall through */
-  }
-  if (!user) {
-    try {
-      const direct = await fetchJson(target);
-      user = direct?.user || null;
-    } catch {
-      /* fall through */
-    }
-  }
-  if (!user) return null;
-
-  // ===== مقاسات صور معقولة =====
-  // البانر يُعرض بحجم ~96px ارتفاع فقط — تحميل 1500x500 كان يستهلك مئات
-  // الكيلوبايت لكل مشرف (20 مشرف) ويسبّب تعليق الموقع. الآن 500x150.
-  const avatarRaw: string = user.avatar_url || '';
-  const bannerRaw: string = user.banner_url || '';
-
-  return {
-    name: user.name || handle,
-    handle: user.screen_name || handle,
-    // الصورة تُعرض بحجم 56px (أو 96px للبوس) — 200x200 أكثر من كافٍ
-    avatar: avatarRaw ? avatarRaw.replace('_normal.', '_200x200.') : '',
-    banner: bannerAt(bannerRaw, '600x200'),
-    bio: user.description || '',
-    followers: typeof user.followers === 'number' ? user.followers : null,
-    tweets: typeof user.tweets === 'number' ? user.tweets : null,
-    live: true,
-  };
-}
-
-function readCache(): { at: number; data: Record<string, ModProfile> } | null {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY) || localStorage.getItem(LEGACY_CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !parsed.data) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
 
 // ---------- Icons ----------
 const XIconSmall: React.FC<{ className?: string }> = ({ className }) => (
@@ -175,8 +86,7 @@ const ShieldIcon: React.FC<{ className?: string }> = ({ className }) => (
 
 // ---------- Section ----------
 const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
-  const [profiles, setProfiles] = useState<Record<string, ModProfile>>(() => readCache()?.data || {});
-  const [loading, setLoading] = useState(true);
+  const profiles = moderatorProfiles as Record<string, ModProfile>;
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'def' | 'fol' | 'az'>('def');
   const pageRef = useRef<HTMLDivElement>(null);
@@ -189,64 +99,6 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     posts: lang === 'ar' ? 'منشور' : 'Posts',
     follow: lang === 'ar' ? 'تابع' : 'Follow',
   };
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const load = async (useCacheFirst = true) => {
-      const cached = readCache();
-      const fresh = cached && Date.now() - cached.at < CACHE_TTL_MS;
-      if (useCacheFirst && fresh) {
-        setProfiles(cached.data);
-        setLoading(false);
-      }
-      // دفعات 3 متوازية + عرض تدريجي
-      for (let i = 0; i < ROSTER.length; i += 3) {
-        const batch = await Promise.all(
-          ROSTER.slice(i, i + 3).map(async (m) => {
-            try {
-              const p = await fetchMod(m.x);
-              return { x: m.x.toLowerCase(), p };
-            } catch {
-              return { x: m.x.toLowerCase(), p: null };
-            }
-          }),
-        );
-        if (cancelled) return;
-        const next: Record<string, ModProfile> = {};
-        batch.forEach(({ x, p }) => {
-          if (p) next[x] = p;
-        });
-        if (Object.keys(next).length > 0) {
-          setProfiles((prev) => {
-            const merged = { ...prev, ...next };
-            try {
-              localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: merged }));
-            } catch {}
-            return merged;
-          });
-        }
-      }
-      if (!cancelled) setLoading(false);
-    };
-
-    load(true);
-    // تحديث صامت كل 10 دقائق، ويتوقف كلياً والتبويب مخفي (20 طلب شبكة لكل دورة)
-    let timer: ReturnType<typeof setInterval> | null = null;
-    const startRefresh = () => { if (!timer) timer = setInterval(() => load(false), REFRESH_MS); };
-    const stopRefresh = () => { if (timer) { clearInterval(timer); timer = null; } };
-    const onVis = () => {
-      if (document.visibilityState === 'visible') startRefresh();
-      else stopRefresh();
-    };
-    startRefresh();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      cancelled = true;
-      stopRefresh();
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, []);
 
   useEffect(() => {
     const node = pageRef.current;
@@ -318,7 +170,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
   const avatar = (p: ModProfile, m: RosterEntry, bossMode = false) => (
     <div className={`mods-avatar${bossMode ? ' boss' : ''}`}>
       <span>{m.kick.charAt(0).toUpperCase()}</span>
-      {p.avatar && <RemoteImage src={p.avatar} kind="avatar" alt={p.name} fallback={null} />}
+      {p.avatar && <LocalImage src={p.avatar} alt={p.name} fallback={null} />}
       {bossMode && <CrownIcon className="mods-crown" />}
       {p.live && <i />}
     </div>
@@ -329,11 +181,11 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
       <div className="mods-wrap">
         <header className="mods-heading"><span className="mods-number">04</span><div><b className="mods-tag">MODERATORS</b><h2>{lang === 'ar' ? 'المشرفون' : 'Moderators'}</h2><p>{lang === 'ar' ? 'فريق iABS الذي يحمي المجتمع ويدير الدردشة.' : 'The iABS team protecting the community and leading the chat.'}</p></div><i /></header>
         <section className="mods-feature">
-          <div className="mods-banner">{bossP.banner ? <RemoteImage src={bossP.banner} kind="banner" alt="" fallback={<div className="mods-art" />} /> : <div className="mods-art" />}<a href={`https://x.com/${boss.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /></a></div>
+          <div className="mods-banner">{bossP.banner ? <LocalImage src={bossP.banner} alt="" fallback={<div className="mods-art" />} /> : <div className="mods-art" />}<a href={`https://x.com/${boss.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /></a></div>
           <div className="mods-feature-body">{avatar(bossP, boss, true)}<div className="mods-main-info"><h3>{bossP.name}</h3><p dir="ltr"><span>@{bossP.handle}</span> · KICK: {boss.kick}</p><p className="mods-bio">{bossP.bio || (lang === 'ar' ? 'المشرف الرئيسي لمجتمع iABS.' : 'Lead moderator of the iABS community.')}</p><a className="mods-follow" href={`https://x.com/${boss.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /> {t.follow} @{boss.x}</a></div><div className="mods-stats"><b>{compact(bossP.followers)}<small>{t.followers}</small></b><b>{compact(bossP.tweets)}<small>{t.posts}</small></b></div></div>
         </section>
         <div className="mods-tools"><label><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder={lang === 'ar' ? 'ابحث باسم المشرف أو اليوزر' : 'Search by moderator or username'} /></label><div className="mods-sort">{(['def','fol','az'] as const).map(k => <button key={k} className={sort === k ? 'active' : ''} onClick={() => setSort(k)}>{k === 'def' ? (lang === 'ar' ? 'الافتراضي' : 'Default') : k === 'fol' ? (lang === 'ar' ? 'الأكثر متابعة' : 'Most followed') : 'A–Z'}</button>)}</div><strong>{rest.length} {lang === 'ar' ? 'مشرف' : 'mods'}</strong></div>
-        <section className="mods-grid">{rest.map((m, i) => { const p = get(m.x); return <article className="mod-card" key={m.x} style={{'--delay': `${Math.min(i, 12) * 0.05}s`} as React.CSSProperties}><div className="mod-card-banner">{p.banner ? <RemoteImage src={p.banner} kind="banner" alt="" fallback={<div className="mods-art" />} /> : <div className="mods-art" />}<span>{t.mod}</span><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /></a></div><div className="mod-card-body">{avatar(p, m)}<div className="mod-card-info"><h4>{p.name}</h4><p dir="ltr">@{p.handle}</p></div><p className="mod-card-bio">{p.bio || '—'}</p><div className="mod-card-foot"><b dir="ltr">{compact(p.followers)} <small>{t.followers}</small></b><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /> {t.follow}</a></div></div></article>; })}</section>
+        <section className="mods-grid">{rest.map((m, i) => { const p = get(m.x); return <article className="mod-card" key={m.x} style={{'--delay': `${Math.min(i, 12) * 0.05}s`} as React.CSSProperties}><div className="mod-card-banner">{p.banner ? <LocalImage src={p.banner} alt="" fallback={<div className="mods-art" />} /> : <div className="mods-art" />}<span>{t.mod}</span><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /></a></div><div className="mod-card-body">{avatar(p, m)}<div className="mod-card-info"><h4>{p.name}</h4><p dir="ltr">@{p.handle}</p></div><p className="mod-card-bio">{p.bio || '—'}</p><div className="mod-card-foot"><b dir="ltr">{compact(p.followers)} <small>{t.followers}</small></b><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /> {t.follow}</a></div></div></article>; })}</section>
       </div>
     </div>
   );
