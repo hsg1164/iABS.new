@@ -181,6 +181,33 @@
   background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 36%,#0c0708),color-mix(in srgb,var(--ac) 14%,#0a0606));
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 58%,transparent),0 0 14px -4px var(--ac);
 }
+.mod-badge.star{
+  background:linear-gradient(180deg,#ffe9a8,#e9b949 55%,#8a5a00);
+  color:#2a1a00;
+  box-shadow:0 0 18px -2px rgba(255,205,70,.6),inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.mod-card.star{
+  box-shadow:
+    inset 0 0 0 1px rgba(255,211,90,.55),
+    0 20px 44px -20px rgba(255,200,60,.4),
+    0 16px 34px -22px #000;
+}
+.mod-card.star:hover{
+  box-shadow:
+    inset 0 0 0 1px #ffd35e,
+    0 26px 52px -20px rgba(255,200,60,.55),
+    0 14px 30px -18px #000;
+}
+.mod-attr{
+  position:relative;z-index:2;margin-top:6px;
+  font:700 9.5px var(--fh);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:color-mix(in srgb,var(--ac) 78%,#efe2df);
+}
+.mod-attr::before{
+  content:"";display:inline-block;width:11px;height:2px;border-radius:2px;
+  background:var(--ac);margin-inline-end:6px;vertical-align:middle;opacity:.85;
+}
+.mod-card.star .mod-attr{color:#ffe1a1}
 
 .mod-card-main{position:relative;z-index:2;display:flex;align-items:center;gap:9px;min-width:0}
 .mod-id{min-width:0;flex:1;text-align:start}

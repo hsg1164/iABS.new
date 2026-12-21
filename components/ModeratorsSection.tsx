@@ -25,32 +25,57 @@ import './ModeratorsSection.css';
 //  - Light images (200x200 avatars / 600x200 banners, lazy + async decode).
 // ============================================================
 
+interface WorkerRank {
+  ar: string;
+  en: string;
+  star?: boolean;
+  desc: { ar: string; en: string };
+}
+
+type RankKey = 'foreman' | 'star' | 'excellent' | 'diligent' | 'lazy' | 'useless' | 'active' | 'expert' | 'precise' | 'swift' | 'calm';
+
+// أنواع العمال — كل واحد له اسم وصفة
+const RANKS: Record<RankKey, WorkerRank> = {
+  foreman:   { ar: 'رئيس العمال',     en: 'Foreman',       desc: { ar: 'أول الشفت وأول القرار',        en: 'First on shift, first to decide' } },
+  star:      { ar: 'عامل متفوق',       en: 'Star Worker',   star: true, desc: { ar: 'شغله ما ينقال',               en: 'Work that speaks for itself' } },
+  excellent: { ar: 'عامل ممتاز',       en: 'Excellent',     desc: { ar: 'يعتمد عليه بكل شي',             en: 'Reliable at everything' } },
+  diligent:  { ar: 'عامل مجتهد',       en: 'Diligent',      desc: { ar: 'يشتغل من أول الدوام لآخره',     en: 'Works the whole shift' } },
+  lazy:      { ar: 'عامل متخاذل',      en: 'Lazy',          desc: { ar: 'نايم على الدوام',                en: 'Asleep on shift' } },
+  useless:   { ar: 'عامل ما له فايدة', en: 'Useless',       desc: { ar: 'حاضره زين بس شغله لا',          en: 'Great presence, zero output' } },
+  active:    { ar: 'عامل نشيط',        en: 'Active',        desc: { ar: 'حاضر بكل تفاصيل الشغل',         en: 'On top of every detail' } },
+  expert:    { ar: 'عامل خبير',        en: 'Expert',        desc: { ar: 'يعرف كل زوايا الشغل',           en: 'Knows every corner of the job' } },
+  precise:   { ar: 'عامل دقيق',        en: 'Precise',       desc: { ar: 'ما يخطئ بحبة رمل',              en: 'Never misses a grain' } },
+  swift:     { ar: 'عامل سريع',        en: 'Swift',         desc: { ar: 'ينجز قبل لا يبدأ غيره',         en: 'Done before others start' } },
+  calm:      { ar: 'عامل هادئ',        en: 'Calm',          desc: { ar: 'يسكت ويشتغل',                  en: 'Silent but working' } },
+};
+
 interface RosterEntry {
   kick: string;
   x: string;
   boss?: boolean;
+  rank: RankKey;
 }
 
-// القائد أولاً دائماً: ROSTER[0] هو الـ BOSS
+// القائد أولاً دائماً: ROSTER[0] هو رئيس العمال
 const ROSTER: RosterEntry[] = [
-  { kick: 'inormalq', x: 'inormalq', boss: true },
-  { kick: '_iAli5', x: '_iAli5' },
-  { kick: 'iAbo3tab', x: 'iAbo3tab' },
-  { kick: 'SHADDDOH', x: 'SHADDDOH' },
-  { kick: 'Shanzleezayh', x: 'Shanzleezayh' },
-  { kick: 'rwubii', x: 'rwubii' },
-  { kick: 'IIYZL1', x: 'IIYZL1' },
-  { kick: 'Fotaamii', x: 'Fotaamii' },
-  { kick: '4sshd', x: '4sshd' },
-  { kick: 'mohmd505_', x: 'mohmd505_' },
-  { kick: 'jj4naa', x: 'jj4naa' },
-  { kick: 'Moh_HSG', x: 'Moh_HSG' },
-  { kick: 'awash70_', x: 'awash70_' },
-  { kick: 'wjdann_38', x: 'wjdann_38' },
-  { kick: 'sipdai', x: 'sipdai' },
-  { kick: 'unnFamiliarr', x: 'unnFamiliarr' },
-  { kick: '_A7MEDO_', x: '_A7MEDO_' },
-  { kick: 'iluxl3', x: 'iluxl3' },
+  { kick: 'inormalq', x: 'inormalq', boss: true, rank: 'foreman' },
+  { kick: '_iAli5', x: '_iAli5', rank: 'excellent' },
+  { kick: 'iAbo3tab', x: 'iAbo3tab', rank: 'diligent' },
+  { kick: 'SHADDDOH', x: 'SHADDDOH', rank: 'excellent' },
+  { kick: 'Shanzleezayh', x: 'Shanzleezayh', rank: 'active' },
+  { kick: 'rwubii', x: 'rwubii', rank: 'excellent' },
+  { kick: 'IIYZL1', x: 'IIYZL1', rank: 'precise' },
+  { kick: 'Fotaamii', x: 'Fotaamii', rank: 'excellent' },
+  { kick: '4sshd', x: '4sshd', rank: 'expert' },
+  { kick: 'mohmd505_', x: 'mohmd505_', rank: 'excellent' },
+  { kick: 'jj4naa', x: 'jj4naa', rank: 'swift' },
+  { kick: 'Moh_HSG', x: 'Moh_HSG', rank: 'star' },
+  { kick: 'awash70_', x: 'awash70_', rank: 'excellent' },
+  { kick: 'wjdann_38', x: 'wjdann_38', rank: 'lazy' },
+  { kick: 'sipdai', x: 'sipdai', rank: 'useless' },
+  { kick: 'unnFamiliarr', x: 'unnFamiliarr', rank: 'excellent' },
+  { kick: '_A7MEDO_', x: '_A7MEDO_', rank: 'calm' },
+  { kick: 'iluxl3', x: 'iluxl3', rank: 'excellent' },
 ];
 
 interface ModProfile {
@@ -91,6 +116,12 @@ const GuardIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+const StarIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9 2.9-6z" />
+  </svg>
+);
+
 // ---------- Lazy images (low quality + decode async = no freeze) ----------
 const AvatarImg: React.FC<{ src: string; alt: string; initial: string }> = ({ src, alt, initial }) => {
   const [failed, setFailed] = useState(false);
@@ -117,8 +148,8 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
   const [colors, setColors] = useState<Record<string, string>>(() => readColorCache());
 
   const t = ar
-    ? { lord: 'حاكم القلعة', guard: 'حارس القلعة', followers: 'متابع', follow: 'تابع', defaultBio: 'من حرس قلعة iABS الرسميين.', noBio: '—' }
-    : { lord: 'Castle Lord', guard: 'Castle Guard', followers: 'Followers', follow: 'Follow', defaultBio: 'One of the official iABS castle guards.', noBio: '—' };
+    ? { followers: 'متابع', follow: 'تابع', defaultBio: 'من طاقم عمل iABS.', noBio: '—' }
+    : { followers: 'Followers', follow: 'Follow', defaultBio: 'One of the iABS crew.', noBio: '—' };
 
   const merged = useMemo(() => {
     const out: Record<string, ModProfile> = {};
@@ -247,7 +278,8 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
   }, [merged]);
 
   const boss = ROSTER[0];
-  const rest = ROSTER.slice(1);
+  const bossRank = RANKS[boss.rank];
+  const rest = [...ROSTER.slice(1)].sort((a, b) => Number(RANKS[b.rank].star ?? false) - Number(RANKS[a.rank].star ?? false));
   const bossP = merged[boss.x.toLowerCase()] || { ...EMPTY, name: boss.kick, handle: boss.x };
 
   const accentOf = (r: RosterEntry, p: ModProfile) => {
@@ -270,9 +302,9 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
         <header className="mods-heading">
           <span className="mods-number">04</span>
           <div>
-            <b className="mods-tag">MOD SQUAD</b>
-            <h2>{ar ? 'نخبة الإشراف' : 'Moderator Squad'}</h2>
-            <p>{ar ? 'المشرفون وحساباتهم الرسمية.' : 'The moderators and their official accounts.'}</p>
+            <b className="mods-tag">{ar ? 'طاقم النخبة' : 'ELITE CREW'}</b>
+            <h2>{ar ? 'نخبة العاملين' : 'Elite Workforce'}</h2>
+            <p>{ar ? 'الطاقم الكامل وحساباتهم الرسمية.' : 'The full crew and their official accounts.'}</p>
           </div>
           <i />
         </header>
@@ -284,7 +316,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
           <div className="mod-feature-shade" aria-hidden="true" />
 
           <div className="mod-feature-top">
-            <span className="mod-feature-badge"><CrownIcon className="mod-ico" /> {t.lord}</span>
+            <span className="mod-feature-badge"><CrownIcon className="mod-ico" /> {ar ? bossRank.ar : bossRank.en}</span>
             <a className="mod-x" href={xLink(boss.x)} target="_blank" rel="noopener noreferrer" aria-label={`@${boss.x} on X`}>
               <XLogo />
             </a>
@@ -309,6 +341,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
               <XLogo /> {t.follow}
             </a>
             <p className="mod-feature-bio">{bossP.bio || t.defaultBio}</p>
+            <p className="mod-attr">{ar ? bossRank.desc.ar : bossRank.desc.en}</p>
           </div>
         </section>
 
@@ -317,13 +350,14 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
             const p = merged[m.x.toLowerCase()] || { ...EMPTY, name: m.kick, handle: m.x };
             const av = avatarUrl(p.avatar, '200x200');
             const bn = bannerUrl(p.banner, 600);
+            const rk = RANKS[m.rank];
             return (
-              <article key={m.x} className="mod-card" style={style(m, p, `${Math.min(i, 16) * 0.05}s`)}>
+              <article key={m.x} className={`mod-card${rk.star ? ' star' : ''}`} style={style(m, p, `${Math.min(i, 16) * 0.05}s`)}>
                 <div className="mod-card-bg" aria-hidden="true">
                   <BannerImg src={bn} />
                 </div>
                 <div className="mod-card-top">
-                  <span className="mod-badge"><GuardIcon className="mod-ico" /> {t.guard}</span>
+                  <span className={`mod-badge${rk.star ? ' star' : ''}`}>{rk.star ? <StarIcon className="mod-ico" /> : <GuardIcon className="mod-ico" />} {ar ? rk.ar : rk.en}</span>
                   <a className="mod-x" href={xLink(m.x)} target="_blank" rel="noopener noreferrer" aria-label={`@${m.x} on X`}>
                     <XLogo />
                   </a>
@@ -342,6 +376,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
                     <p className="mod-handle" dir="ltr">@{p.handle}</p>
                   </div>
                 </div>
+                <p className="mod-attr">{ar ? rk.desc.ar : rk.desc.en}</p>
                 <p className="mod-bio">{p.bio || t.noBio}</p>
                 <div className="mod-foot">
                   <b className="mod-fol" dir="ltr">{compact(p.followers)} <small>{t.followers}</small></b>
