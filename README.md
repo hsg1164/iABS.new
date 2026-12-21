@@ -180,7 +180,11 @@ Import `hsg1164/iABS.new` in Vercel. The checked-in `vercel.json` selects Vite, 
 | Variable | Scope | Purpose |
 | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Public | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Public | Supabase publishable/anon key |
+| `VITE_SUPABASE_ANON_KEY` | Public | Supabase publishable key |
+| `SUPABASE_URL` | Server (optional) | Same Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Server (optional) | Same publishable key |
+| `SUPABASE_SECRET_KEY` | Secret | Server-only key. Never expose it to the browser or prefix it with `VITE_` |
+| `SUPABASE_JWKS_URL` | Server (optional) | Auth JWKS URL: `<project-url>/auth/v1/.well-known/jwks.json` |
 | `GROQ_API_KEY_1` | Secret | AI chat server key |
 | `GROQ_API_KEY_2`, `GROQ_API_KEY_3` | Secret, optional | AI chat fallback keys |
 
@@ -199,6 +203,8 @@ npm run deploy
 
 ### Supabase
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` locally or in the Vercel project settings.
+
+For a new Supabase project, run `database/FULL_SETUP_NEW_PROJECT.sql` once in the SQL Editor. It creates the main site tables, the visit counter (`increment_site_visits()`), and the 60-day wall tables/functions, and it is safe to run more than once. The 60-day pages under `public/60day/` keep their own database and are not changed by this file.
 
 ### DeepSeek API Keys
 Set `GROQ_API_KEY_1` and optional fallback keys in the server environment. The chat sends requests through `/api/groq`; do not place API keys in client code.
