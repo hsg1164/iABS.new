@@ -45,7 +45,7 @@ body {
 .responsive_bg {
   background-image: url('/abs-bg-mobile.jpg');
   background-size: cover;
-  background-position: center top;
+  background-position: center;
   background-repeat: no-repeat;
   /* صورة الخلفية ما تحتاج إعادة رسم */
   will-change: auto;
