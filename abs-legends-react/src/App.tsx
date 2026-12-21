@@ -38,14 +38,15 @@ function copyText(t: string, ok: string, toast: (m: string) => void) {
 const onEnter = (fn: () => void) => (e: RKeyEvent) => { if (e.key === "Enter") fn(); };
 
 /* ===== إحصائيات ===== */
-const makeStats = (data: Legend[]): { i: IconName; v: number; l: string; u: "" | "h" | "x" }[] => [
-  { i: "users", v: data.length, l: "أسطورة", u: "" },
+type StatItem = { i: IconName; v: number; l: string; u: "" | "h" | "x" };
+const makeStats = (data: Legend[]): StatItem[] => [
+  { i: "users", v: data.length, l: "متفاعل", u: "" },
   { i: "clk", v: data.reduce((a, d) => a + d.h, 0), l: "ساعة تفاعل", u: "h" },
   { i: "star", v: data.length ? Math.max(...data.map((d) => d.lv)) : 0, l: "أعلى لفل", u: "" },
   { i: "bolt", v: data.reduce((a, d) => a + d.xp, 0), l: "إجمالي XP", u: "x" },
 ];
 
-function Stat({ s, i, parentSeen }: { s: (typeof STATS)[number]; i: number; parentSeen: boolean }) {
+function Stat({ s, i, parentSeen }: { key?: string | number; s: StatItem; i: number; parentSeen: boolean }) {
   const [ref, seen] = useInView<HTMLDivElement>();
   return (
     <div ref={ref} className={"s4 cut rv" + (seen ? " in" : "")} style={cv({ "--d": `${i * 0.07}s` })}>
@@ -65,7 +66,7 @@ function Stats({ data }: { data: Legend[] }) {
 }
 
 /* ===== منصّة التتويج ===== */
-function Podium({ mode, data, sorted, onOpen }: { mode: ModeKey; data: Legend[]; sorted: Record<ModeKey, Legend[]>; onOpen: (n: string) => void }) {
+function Podium({ mode, data, sorted, onOpen }: { key?: string | number; mode: ModeKey; data: Legend[]; sorted: Record<ModeKey, Legend[]>; onOpen: (n: string) => void }) {
   const M = MODES[mode], top = sorted[mode].slice(0, 3);
   const sparks = useMemo(
     () => Array.from({ length: 14 }, () => ({ l: 6 + Math.random() * 88, t: 18 + Math.random() * 60, d: Math.random() * 3 })),
@@ -76,8 +77,8 @@ function Podium({ mode, data, sorted, onOpen }: { mode: ModeKey; data: Legend[];
       {sparks.map((s, i) => <i key={i} className="sp" style={{ left: `${s.l.toFixed(0)}%`, top: `${s.t.toFixed(0)}%`, animationDelay: `${s.d.toFixed(1)}s` }} />)}
       <div className="sh2">
         <div className="ic"><Icon name="star" /></div>
-        <div><h3>قاعة الأساطير</h3><p>ترتيب حسب <b>{M.t.replace("الأكثر ", "").replace("الأعلى ", "")}</b></p></div>
-        <span className="pil">{data.length} أسطورة</span>
+        <div><h3>منصة التتويج</h3><p>ترتيب حسب <b>{M.t.replace("الأكثر ", "").replace("الأعلى ", "")}</b></p></div>
+        <span className="pil">{data.length} متفاعل</span>
       </div>
       <div className="pod3">
         {[1, 0, 2].map((ix) => {
@@ -103,7 +104,7 @@ function Podium({ mode, data, sorted, onOpen }: { mode: ModeKey; data: Legend[];
 }
 
 /* ===== بطاقة أسطورة ===== */
-function LegendCard({ d, i, mode, sorted, ranks, onOpen }: { d: Legend; i: number; mode: ModeKey; sorted: Record<ModeKey, Legend[]>; ranks: Record<ModeKey, Map<string, number>>; onOpen: (n: string) => void }) {
+function LegendCard({ d, i, mode, sorted, ranks, onOpen }: { key?: string | number; d: Legend; i: number; mode: ModeKey; sorted: Record<ModeKey, Legend[]>; ranks: Record<ModeKey, Map<string, number>>; onOpen: (n: string) => void }) {
   const M = MODES[mode], t = tier(d.lv), rank = ranks[mode].get(d.n)!, mx = M.v(sorted[mode][0]);
   return (
     <article className="lc cut" tabIndex={0} role="button" style={cv({ "--tc": t.c, "--d": `${Math.min(i % 12, 11) * 0.04}s` })} onClick={() => onOpen(d.n)} onKeyDown={onEnter(() => onOpen(d.n))}>
@@ -123,7 +124,7 @@ function LegendCard({ d, i, mode, sorted, ranks, onOpen }: { d: Legend; i: numbe
 }
 
 /* ===== نافذة التفاصيل ===== */
-function ModalBody({ d, ranks, onStep, onClose, onCopy }: { d: Legend; ranks: Record<ModeKey, Map<string, number>>; onStep: (n: number) => void; onClose: () => void; onCopy: (t: string) => void }) {
+function ModalBody({ d, ranks, onStep, onClose, onCopy }: { key?: string | number; d: Legend; ranks: Record<ModeKey, Map<string, number>>; onStep: (n: number) => void; onClose: () => void; onCopy: (t: string) => void }) {
   const t = tier(d.lv), nx = xpl(d.lv + 1) - d.xp;
   const top3 = (r: number) => (r <= 3 ? "t3" : "");
   const rk = { h: ranks.h.get(d.n) ?? 0, lv: ranks.lv.get(d.n) ?? 0, xp: ranks.xp.get(d.n) ?? 0 };
@@ -279,14 +280,14 @@ export default function App() {
       <main className="wrap">
         <div ref={headRef} className={"sh " + rv(headSeen)}>
           <span className="num">05</span>
-          <div className="tx"><span className="tag">CHAT LEGENDS</span><h2>أساطير الشات</h2><p>الأكثر تفاعلاً في جميع البثوث.</p></div>
+          <div className="tx"><span className="tag">ACTIVITY BOARD</span><h2>لوحة المتفاعلين</h2><p>الأكثر تفاعلاً في جميع البثوث.</p></div>
           <span className="ln" />
         </div>
 
         <Stats data={data} />
 
         <section ref={hallRef} className={"hall cut " + rv(hallSeen)}>
-          {loading ? <div className="empty">جاري تحميل بيانات أساطير الشات…</div> : data.length < 3 ? <div className="empty">لا توجد بيانات كافية حالياً.</div> : <Podium key={mode} mode={mode} data={data} sorted={sorted} onOpen={setCur} />}
+          {loading ? <div className="empty">جاري تحميل بيانات المتفاعلين…</div> : data.length < 3 ? <div className="empty">لا توجد بيانات كافية حالياً.</div> : <Podium key={mode} mode={mode} data={data} sorted={sorted} onOpen={setCur} />}
         </section>
 
         <div ref={toolsRef} className={"tools " + rv(toolsSeen)}>
@@ -300,14 +301,14 @@ export default function App() {
           </div>
           <label className="search cut">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" placeholder="ابحث عن أسطورة بالاسم" aria-label="بحث" value={q} onChange={(e) => { setQ(e.target.value); setShown(12); }} />
+            <input type="search" placeholder="ابحث عن متفاعل بالاسم" aria-label="بحث" value={q} onChange={(e) => { setQ(e.target.value); setShown(12); }} />
           </label>
         </div>
 
         <section className="grid">
           {vis.length
             ? vis.map((d, i) => <LegendCard key={mode + d.n} d={d} i={i} mode={mode} sorted={sorted} ranks={ranks} onOpen={setCur} />)
-            : <div className="empty">ما في أسطورة مطابقة للبحث.</div>}
+            : <div className="empty">ما في متفاعل مطابق للبحث.</div>}
         </section>
 
         <div className="more">

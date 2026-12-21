@@ -575,9 +575,9 @@ const SupportSection: React.FC<{ lang: Language; no?: string }> = ({ lang, no = 
       <div className={`sh ${rv}`}>
         <span className="num" dir="ltr">{no}</span>
         <div className="tx">
-          <span className="tag">SUPPORT</span>
-          <h2>{ar ? 'ادعم iABS' : 'Support iABS'}</h2>
-          <p>{ar ? 'ادعم البث عبر Streamlabs أو Creators.' : 'Support the stream via Streamlabs or Creators.'}</p>
+          <span className="tag">SUPPORT CENTER</span>
+          <h2>{ar ? 'بوابة الدعم' : 'Support Center'}</h2>
+          <p>{ar ? 'PayPal وDokan وقاعة الأساطير ومستويات التنبيهات.' : 'PayPal, Dokan, the legends hall and alert tiers.'}</p>
         </div>
         <span className="ln" />
       </div>
@@ -621,8 +621,8 @@ const SupportSection: React.FC<{ lang: Language; no?: string }> = ({ lang, no = 
       <div className={`sh ${rv}`} style={{ marginTop: 34 }}>
         <span className="num" dir="ltr">{nextNo}</span>
         <div className="tx">
-          <span className="tag">TOP SUPPORTERS</span>
-          <h2>{ar ? 'أكثر الداعمين' : 'Top Supporters'}</h2>
+          <span className="tag">BACKSTAGE HEROES</span>
+          <h2>{ar ? 'خلف الكواليس' : 'Behind the Scenes'}</h2>
           <p>
             {ar
               ? 'الأسماء فقط، حسب الأسبوع والشهر وكل الوقت، من المنصتين.'
@@ -684,7 +684,7 @@ const SupportSection: React.FC<{ lang: Language; no?: string }> = ({ lang, no = 
             </svg>
           </div>
           <div>
-            <h3>{ar ? 'الأكثر دعماً' : 'Most Supported'}</h3>
+            <h3>{ar ? 'أبطال الدعم' : 'Support Champions'}</h3>
             <p>{periodTitle} · {subtitle}</p>
           </div>
           {status === 'live' ? (

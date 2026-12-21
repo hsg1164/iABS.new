@@ -6,7 +6,7 @@ export const SponsorsSection = ({ sponsors, className = '' }: { sponsors: any[],
     return (
         <div className={`w-full ${className}`}>
             <div className="flex items-center gap-4 mb-8">
-                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg whitespace-nowrap">أكواد الخصم 💸</h2>
+                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg whitespace-nowrap">مفاتيح التوفير 💸</h2>
                 <div className="flex-1 h-px bg-gradient-to-r from-[#FF2D2D]/50 to-transparent"></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
@@ -57,7 +57,7 @@ export const ClipsSection = ({ clips, className = '' }: { clips: any[], classNam
     return (
         <div className={`w-full ${className}`}>
             <div className="flex items-center gap-4 mb-8">
-                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg whitespace-nowrap">أفضل اللقطات 🎬</h2>
+                <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg whitespace-nowrap">أحدث اللقطات 🎬</h2>
                 <div className="flex-1 h-px bg-gradient-to-r from-[#FF2D2D]/50 to-transparent"></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 items-start">
@@ -85,7 +85,7 @@ export const ScheduleSection = ({ schedule }: { schedule: any[] }) => {
     return (
         <div className="w-full max-w-6xl mx-auto mt-20 px-4">
             <div className="flex items-center gap-4 mb-8">
-                <h2 className="text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg">جدول البثوث 📅</h2>
+                <h2 className="text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg">مواعيد البث 📅</h2>
                 <div className="flex-1 h-px bg-gradient-to-r from-[#FF2D2D]/50 to-transparent"></div>
             </div>
             <div className="bg-[#050505]/90 border border-white/10 rounded-[32px] p-6 overflow-hidden shadow-2xl">
@@ -117,7 +117,7 @@ export const FAQSection = ({ faqs }: { faqs: any[] }) => {
     return (
         <div className="w-full max-w-4xl mx-auto mt-20 px-4 mb-20">
             <div className="flex items-center gap-4 mb-8">
-                <h2 className="text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg">الأسئلة الشائعة ❓</h2>
+                <h2 className="text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg">أسئلة على البال ❓</h2>
                 <div className="flex-1 h-px bg-gradient-to-r from-[#FF2D2D]/50 to-transparent"></div>
             </div>
             <div className="flex flex-col gap-4">

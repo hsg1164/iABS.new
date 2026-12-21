@@ -273,7 +273,7 @@ export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInf
             </div>
           </div>
           <div className="hr">
-            <h3>{ar ? 'رتب المشتركين' : 'Subscriber ranks'}<span>{ar ? 'اضغط على أي رتبة' : 'Tap any rank'}</span></h3>
+            <h3>{ar ? 'سلّم الرتب' : 'Rank Ladder'}<span>{ar ? 'اضغط على أي رتبة' : 'Tap any rank'}</span></h3>
             <div className="steps">
               {RANKS.map((r, i) => (
                 <button key={r.k} type="button" className={'st' + (rank === i ? ' on' : '')} style={{ '--g': r.g } as React.CSSProperties}
@@ -300,9 +300,9 @@ export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInf
         <section className="sh rv">
           <span className="num">03</span>
           <div className="tx">
-            <span className="tag">HALL OF FAME</span>
-            <h2>{ar ? 'كبار الداعمين' : 'Top Supporters'}</h2>
-            <p>{ar ? 'أكثر من أهدوا اشتراكات للبث. اضغط على أي داعم لتشوف إحصائياته.' : 'The most gifted subs to the stream. Tap any supporter to see their stats.'}</p>
+            <span className="tag">LEADERBOARD</span>
+            <h2>{ar ? 'قاعة المتصدرين' : 'Leaderboard'}</h2>
+            <p>{ar ? 'أفضل الداعمين أسبوعياً وشهرياً وأساطير الشات.' : 'Top supporters weekly, monthly and chat legends.'}</p>
             <div className="jump">
               <button type="button" onClick={() => jump('best')}>{META.best.t}</button>
               <button type="button" onClick={() => jump('week')}>{META.week.t}</button>

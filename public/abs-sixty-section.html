@@ -320,7 +320,7 @@ body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 /* stage 1 */
 #s1{min-height:0;display:grid;align-content:start;gap:16px}
 .big{--r:44px;--fill:linear-gradient(160deg,rgba(26,12,12,.94),rgba(8,4,4,.97));position:relative;overflow:hidden;padding:38px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0}
-.big::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(500px 300px at 85% 10%,rgba(255,47,58,.16),transparent 70%)}
+.big::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(500px 300px at 85% 10%,rgba(255,47,58,.16),transparent 70%)}
 .cr{position:relative;z-index:1;display:grid;gap:20px;padding-inline-end:36px;border-inline-end:1px solid rgba(255,255,255,.08);align-content:start}
 .cl{position:relative;z-index:1;display:grid;gap:22px;padding-inline-start:36px;align-content:start}
 .hd60{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;direction:ltr}
@@ -435,7 +435,7 @@ body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 .md .ibn{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;background:rgba(10,5,5,.8);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);transition:background .25s}.md .ibn:hover{background:var(--red)}.md .ibn svg{width:18px;height:18px}.md .ibn.x{background:var(--red)}
 .md .inf{padding:20px 24px 24px;display:grid;gap:8px}.md h3{margin:0;font:800 26px var(--fh)}.md p{margin:0;color:var(--mute)}
 @media(max-width:1000px){.big{grid-template-columns:1fr;padding:26px}.cr{padding-inline-end:0;border-inline-end:0;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.08)}.cl{padding-inline-start:0;padding-top:26px}.h2s{grid-template-columns:1fr}.art2{min-height:320px;order:-1}.mas{grid-template-columns:repeat(2,minmax(0,1fr))}.bar2{grid-template-columns:auto 1fr}.done{display:none}.days{grid-template-columns:repeat(15,1fr)}}
-@media(max-width:640px){.hd60{grid-template-columns:1fr;justify-items:center;text-align:center}.hd60>div{text-align:center}.t60::after{margin-inline:auto}.d60{text-align:center}.big{padding:22px 16px;--r:30px;overflow:visible}.mas{grid-template-columns:1fr}.path{grid-template-columns:1fr;gap:10px;width:100%}.cl{width:100%;min-width:0}.ms{padding:14px}.ms .n{font-size:48px}.tabs button{padding:9px 12px;font-size:13px}.br small{display:none}.banner{grid-template-columns:1fr;text-align:center;justify-items:center}.st3 b{font-size:26px}.days{grid-template-columns:repeat(12,1fr);gap:5px}.pb{height:56px;font-size:15px}.acts .pb{flex:1;justify-content:space-between}.md{--r:0px;min-height:100vh}.ov{padding:0}.art2 .ch{font-size:12px;padding:7px 13px}.seg2 button{padding:11px 14px;font-size:13px}.lockc{font-size:11.5px}}
+@media(max-width:640px){.hd60{grid-template-columns:1fr;justify-items:center;text-align:center}.hd60>div{text-align:center}.t60::after{margin-inline:auto}.d60{text-align:center}.big{padding:22px 16px;--r:34px}.mas{grid-template-columns:1fr}.path{grid-template-columns:1fr;gap:10px;width:100%}.cl{width:100%;min-width:0}.ms{padding:14px}.ms .n{font-size:48px}.tabs button{padding:9px 12px;font-size:13px}.br small{display:none}.banner{grid-template-columns:1fr;text-align:center;justify-items:center}.st3 b{font-size:26px}.days{grid-template-columns:repeat(12,1fr);gap:5px}.pb{height:56px;font-size:15px}.acts .pb{flex:1;justify-content:space-between}.md{--r:0px;min-height:100vh}.ov{padding:0}.art2 .ch{font-size:12px;padding:7px 13px}.seg2 button{padding:11px 14px;font-size:13px}.lockc{font-size:11.5px}}
 
 </style>
 </head>
@@ -448,7 +448,7 @@ body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
      <div class="hd60"><div><h2 class="t60"><span>ستون يوماً...</span> <span>صارت ذكرى</span></h2></div><div class="ringa" id="ring1" style="--rs:190px"></div></div>
      <p class="d60">اكتمل التحدي. كل إيديت وكل رسالة وكل لحظة OG محفوظة هنا للأبد — أرشيف دائم مفتوح للجميع، يتصفّحونه وقت ما شاءوا.</p>
      <div class="t3"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b data-n="60">0</b><span>يوم</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg><b data-n="4">0</b><span>محطات OG</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.200 8.500a4 4 0 1 0 0 7c1.800-1.400 3.200-5.600 5.800-3.500-2.600 2.100-4 6.300-5.800 7M5.800 8.500a4 4 0 1 1 0 7"/></svg><b>∞</b><span>ذكرى دائمة</span></div></div>
-     <div class="acts"><a class="pb red" href="#" data-go="wall"><span>أرشيف الإيديتات</span><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span></a><a class="pb dk" href="#" data-go="msgs"><span>أرشيف الرسائل</span><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.800A8 8 0 1 1 21 12z"/></svg></span></a></div>
+     <div class="acts"><a class="pb red" href="/60day/index.html#wall" data-go="wall"><span>أرشيف الإيديتات</span><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span></a><a class="pb dk" href="/60day/index.html#messages" data-go="msgs"><span>أرشيف الرسائل</span><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.800A8 8 0 1 1 21 12z"/></svg></span></a></div>
      <div class="ro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>أرشيف للقراءة فقط – لا مشاركات جديدة</div>
    </div>
    <div class="cl">
@@ -486,7 +486,7 @@ function ringA(el,markers){var s="",i,R1=116,R2=142;
 
 
 /* ===== page transition (links to the other file) ===== */
-var WALL_URL="/60day/index.html#wall",HOME_URL="abs-sixty-section.html";
+var WALL_URL="/60day/index.html",HOME_URL="abs-sixty-section.html";
 function leave(url,x,y){
   try{sessionStorage.setItem("abs60","1")}catch(e){}
   /* srcDoc is an opaque iframe origin; delegate the full-screen portal to React. */
@@ -496,7 +496,7 @@ function leave(url,x,y){
 function arrive(){var ok=false;try{ok=sessionStorage.getItem("abs60");sessionStorage.removeItem("abs60")}catch(e){}if(!ok)return;var p=$("portal");p.style.transition="none";p.classList.add("in");void p.offsetWidth;p.style.transition="";setTimeout(function(){p.style.setProperty("--x","50%");p.style.setProperty("--y","50%");p.classList.remove("in")},80)}
 
 var going=false;
-function goWall(x,y,tab){if(going)return;going=true;leave(WALL_URL+"#"+(tab||"wall"),x==null?innerWidth/2:x,y==null?innerHeight/2:y)}
+function goWall(x,y,tab){if(going)return;going=true;var h=tab==="msgs"?"messages":(tab==="wall"?"wall":"wall");leave(WALL_URL+"#"+h,x==null?innerWidth/2:x,y==null?innerHeight/2:y)}
 function startS1(){ringA($("ring1"));var days=$("days");if(days){days.classList.remove("go");void days.offsetWidth;setTimeout(function(){days.classList.add("go")},350)}document.querySelectorAll("[data-n]").forEach(function(e){cu(e)})}
 document.addEventListener("click",function(e){
  var g=e.target.closest("[data-go]");if(g){e.preventDefault();var r=g.getBoundingClientRect();return goWall(r.left+r.width/2,r.top+r.height/2,g.dataset.go)}

@@ -302,4 +302,4 @@ if (hoverFine) {
 /* ---------- تشغيل ---------- */
 watchReveal();
 fetchWall(false);
-if (location.hash === '#messages') setGallery('messages');
+if (location.hash === '#messages') { document.documentElement.classList.add('wall-only'); setGallery('messages'); }

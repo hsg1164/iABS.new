@@ -235,7 +235,7 @@ export const SocialArena: React.FC<{ lang: Language; stats: ArenaStats; live?: A
                 <div className="tx">
                     <span className="tag" dir="ltr">SOCIAL ARENA</span>
                     <h2>{ar ? 'ساحة التواصل' : 'Social Arena'}</h2>
-                    <p>{ar ? 'كل المنصات في مكان واحد – اختر ساحتك.' : 'Every platform in one place — pick your arena.'}</p>
+                    <p>{ar ? 'جميع روابط المنصات والحسابات الرسمية.' : 'All platform links and official accounts.'}</p>
                 </div>
                 <span className="ln" />
             </Rv>
@@ -400,7 +400,7 @@ function pushHistory(v: number): ActivityPoint[] {
         const cut = now - 24 * 3600 * 1000;
         const pruned = arr.filter(p => p.t >= cut).slice(-300);
         localStorage.setItem(HKEY, JSON.stringify(pruned));
-        return pruned.map(p => p.v);
+        return pruned;
     } catch { return [{ t: Date.now() - 60000, v }, { t: Date.now(), v }]; }
 }
 
@@ -544,7 +544,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
                 <div className="tx">
                     <span className="tag" dir="ltr">COMMUNITY HQ</span>
                     <h2>{ar ? 'مقر المجتمع' : 'Community HQ'}</h2>
-                    <p>{ar ? 'أحدث الفيديوهات ونبض السيرفر في مكان واحد.' : 'Latest videos and the server pulse in one place.'}</p>
+                    <p>{ar ? 'مجتمع ABS على Discord وقناة iABS على YouTube.' : 'The ABS community on Discord and the iABS YouTube channel.'}</p>
                 </div>
                 <span className="ln" />
             </Rv>

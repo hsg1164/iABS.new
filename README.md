@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/HSG116/iABS_AR/main/public/channels4_banner.jpg" alt="iABS Stream Hub Banner" width="100%" style="border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);" />
+  <img src="https://raw.githubusercontent.com/hsg1164/iABS.new/main/public/channels4_banner.jpg" alt="iABS Stream Hub Banner" width="100%" style="border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);" />
 </p>
 
 <h1 align="center">🎮 iABS Stream Hub</h1>
@@ -23,7 +23,7 @@
 <p align="center">
   <a href="https://discord.com/users/1416151331965767810">💬 Discord</a> •
   <a href="https://x.com/Moh_HSG">🐦 X (Twitter)</a> •
-  <a href="https://github.com/HSG116/iABS_AR">📦 GitHub</a> •
+  <a href="https://github.com/hsg1164/iABS.new">📦 GitHub</a> •
   <a href="https://iabs.stream">🌐 Live Site</a>
 </p>
 
@@ -120,7 +120,7 @@ graph TD
 ## 📁 Project Structure — هيكل المشروع
 
 ```
-iABS_AR/
+iABS.new/
 ├── api/                          # Vercel Edge Functions
 │   └── kick.ts                   #   Universal API proxy
 ├── components/
@@ -313,7 +313,7 @@ POWERED BY HSG
   <a href="https://x.com/Moh_HSG">
     <img src="https://img.shields.io/badge/🐦_Follow_on_X-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow on X" />
   </a>
-  <a href="https://github.com/HSG116/iABS_AR">
+  <a href="https://github.com/hsg1164/iABS.new">
     <img src="https://img.shields.io/badge/📦_GitHub_Repo-222222?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
   </a>
 </p>

@@ -33,11 +33,11 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { k: 'social', href: '#socials', ar: 'التواصل', en: 'Social', descAr: 'كل المنصات والحسابات الرسمية في مكان واحد.', descEn: 'All official platforms in one place.' },
-  { k: 'stream', href: '#live', ar: 'البث', en: 'Stream', descAr: 'شاهد البث المباشر وتفاعل مع المجتمع.', descEn: 'Watch the live stream and join the community.' },
-  { k: 'support', href: '#support', ar: 'الدعم', en: 'Support', descAr: 'ادعم القناة عبر Streamlabs أو Creators.', descEn: 'Support the channel via Streamlabs or Creators.' },
-  { k: 'schedule', href: '#schedule', ar: 'الجدول', en: 'Schedule', descAr: 'مواعيد البثوث والفعاليات القادمة.', descEn: 'Upcoming streams and events.' },
-  { k: 'archive', href: '#archive60', ar: 'الأرشيف', en: 'Archive', descAr: 'كل البثوث السابقة واللقطات وتقارير الجلسات.', descEn: 'Past streams, clips and session reports.' },
+  { k: 'social', href: '#socials', ar: 'ساحة التواصل', en: 'Social Arena', descAr: 'جميع روابط المنصات والحسابات الرسمية.', descEn: 'All platform links and official accounts.' },
+  { k: 'stream', href: '#live', ar: 'اللايف', en: 'Live', descAr: 'شاهد البث المباشر وتفاعل مع المجتمع.', descEn: 'Watch the live stream and join the community.' },
+  { k: 'support', href: '#support', ar: 'بوابة الدعم', en: 'Support Center', descAr: 'PayPal وDokan وقاعة الأساطير ومستويات التنبيهات.', descEn: 'PayPal, Dokan, the legends hall and alert tiers.' },
+  { k: 'schedule', href: '#schedule', ar: 'مواعيد البث', en: 'Schedule', descAr: 'مواعيد البثوث والفعاليات القادمة.', descEn: 'Upcoming streams and events.' },
+  { k: 'archive', href: '#archive60', ar: 'أرشيف الإنجازات', en: 'Legacy Archive', descAr: 'أرشيف الإيديتات والرسائل ومحطات الجوائز و60 يوماً.', descEn: 'Edits, messages, prize stations and 60 days of memories.' },
 ];
 
 const NAV_ICONS: Record<NavKey, React.ReactNode> = {

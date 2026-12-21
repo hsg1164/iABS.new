@@ -75,8 +75,8 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang }) => {
 
         {/* --- ARCHIVE: آخر اللقطات والفيديوهات (abs-archive v4 — بيانات حقيقية + مشغّل HLS) --- */}
         <div
-          className="pt-4 border-t border-white/5"
-          style={{ marginTop: '1.5rem' }}
+          className="pt-2 border-t border-white/5"
+          style={{ marginTop: '0.5rem' }}
         >
           <ArchiveSection lang={lang} />
         </div>

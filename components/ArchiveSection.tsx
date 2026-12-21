@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom';
 import './ArchiveSection.css';
 import { Language } from '../types';
 import { kickFetch } from '../utils/kickApi';
+import { ARCHIVE_VODS, ARCHIVE_CLIPS } from './archiveData';
 
 /* ============================================================
    ABS Archive — «آخر اللقطات والفيديوهات»
    Design: exact port of abs-archive (3).html (v4 rounded).
-   Data: 100% real — Kick VODs + clips via the /api/kick proxy,
-   playback is real HLS straight from Kick's public servers.
+   Data: 100% real Kick VODs + clips, bundled in archiveData.ts and
+   refreshed through the /api/kick proxy; playback is real HLS
+   straight from Kick's public servers.
    ============================================================ */
 
 const LOGO = 'https://files.kick.com/images/user/1106194/profile_image/conversion/140c7236-24f9-4267-b318-6be659f6035e-fullsize.webp';
@@ -31,7 +33,8 @@ function mapVods(res: any): Vod[] {
         .map(x => {
             const cat = x.categories?.[0]?.name || 'IRL';
             const tags = Array.from(new Set([x.language, ...(x.categories?.[0]?.tags || [])].filter(Boolean))) as string[];
-            const ts = Date.parse((x.created_at || '').replace(' ', 'T') + 'Z') || 0;
+            const rawTs = x.created_at || '';
+            const ts = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(rawTs) ? rawTs : rawTs.replace(' ', 'T') + 'Z') || 0;
             return {
                 id: x.id, t: x.session_title || 'بث بدون عنوان', ts,
                 min: Math.round((x.duration || 0) / 60000), sec: Math.round((x.duration || 0) / 1000),
@@ -62,7 +65,20 @@ function mapClips(res: any): Clip[] {
         .sort((a, b) => b.ts - a.ts);
 }
 
+/* نحتفظ ببيانات Kick الحقيقية المدمجة، ونستخدم التحديث الحيّ فقط
+   لإثراء/تحديث العناصر التي ما زالت توفّر رابط تشغيل صالحاً. */
+function mergeById<T extends { id: number | string }>(base: T[], extra: T[]): T[] {
+    if (!extra.length) return base;
+    const map = new Map<number | string, T>(base.map(x => [x.id, x]));
+    for (const x of extra) map.set(x.id, x);
+    return [...map.values()];
+}
+
 const fmt = (n: number) => Math.round(n).toLocaleString('en');
+
+/* اليوم 60 — خاتمة سلسلة الـ60 يوم */
+const FINALE_VOD_ID = 138176226;
+const isFinaleVod = (v: Vod) => v.id === FINALE_VOD_ID || v.t.includes('اليوم 60');
 const hm = (m: number) => `${Math.floor(m / 60)}:${String(Math.round(m) % 60).padStart(2, '0')}`;
 const hms = (s: number) => {
     s = Math.max(0, Math.round(s));
@@ -70,6 +86,7 @@ const hms = (s: number) => {
     return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`;
 };
 const durTxt = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
+const durLabel = (v: { min: number; sec?: number }) => v.min > 0 ? durTxt(v.min) : hms(v.sec || 0);
 
 /* ---------- icons ---------- */
 const ICO: Record<string, React.ReactNode> = {
@@ -82,6 +99,7 @@ const ICO: Record<string, React.ReactNode> = {
     clk: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth={2} /><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" /></>,
     cpy: <><rect x="9" y="9" width="12" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth={2} /><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" /></>,
     heart: <path d="M12 20.5s-7.4-4.6-9.7-9C.9 8 2.8 4.7 6.3 4.7c2.1 0 3.8 1.2 5.7 3.3 1.9-2.1 3.6-3.3 5.7-3.3 3.5 0 5.4 3.3 4 6.8-2.3 4.4-9.7 9-9.7 9z" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />,
+    crown: <><path d="M3 8l4.2 3.8L12 5l4.8 6.8L21 8l-1.6 10.5H4.6z" fill="currentColor" /><rect x="4.5" y="18.5" width="15" height="2.4" rx="1.2" fill="currentColor" /></>,
     x: <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" />,
     prev: <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />,
     next: <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />,
@@ -181,17 +199,194 @@ const Seg: React.FC<{ opts: SegOpt[]; value: string; onChange: (v: string) => vo
 };
 
 /* ---------- thumbnail ---------- */
-const Tb: React.FC<{ h: number; thumb?: string; cls?: string; badges?: React.ReactNode; onPlay?: () => void; label?: string }> = ({ h, thumb, cls = '', badges, onPlay, label }) => (
-    <div className={`tb cut ${cls}`} style={{ ['--h' as string]: h }} onClick={onPlay} role={onPlay ? 'button' : undefined} aria-label={label} tabIndex={onPlay ? 0 : undefined}
-        onKeyDown={onPlay ? e => { if (e.key === 'Enter') { e.stopPropagation(); onPlay(); } } : undefined}>
-        <div className="bg" />
-        <img className="wm" src={LOGO} alt="" aria-hidden="true" />
-        {thumb && <img className="ph" src={thumb} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />}
-        <span className="play"><Ico k="play" /></span>
-        {badges}
-        <div className="sc"><i /></div>
-    </div>
-);
+/* الصور ما تنرسم إلا لما الكرت يقترب من الشاشة —
+   الخلفية المتدرجة + الشعار يشتغلون كـ placeholder أنيق،
+   وهذا يخفف الـ decode/paint بشكل كبير وقت السكرول السريع. */
+const Tb: React.FC<{ h: number; thumb?: string; cls?: string; badges?: React.ReactNode; onPlay?: () => void; label?: string }> = ({ h, thumb, cls = '', badges, onPlay, label }) => {
+    const boxRef = useRef<HTMLDivElement>(null);
+    const [near, setNear] = useState(false);
+    useEffect(() => {
+        if (!thumb || near) return;
+        const el = boxRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+        const io = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) { setNear(true); io.disconnect(); }
+        }, { rootMargin: '350px 0px' });
+        io.observe(el);
+        return () => io.disconnect();
+    }, [thumb, near]);
+    return (
+        <div ref={boxRef} className={`tb ${cls.split(/\s+/).includes('big') ? 'cut ' : ''}${cls}`} style={{ ['--h' as string]: h }} onClick={onPlay} role={onPlay ? 'button' : undefined} aria-label={label} tabIndex={onPlay ? 0 : undefined}
+            onKeyDown={onPlay ? e => { if (e.key === 'Enter') { e.stopPropagation(); onPlay(); } } : undefined}>
+            <div className="bg" />
+            <img className="wm" src={LOGO} alt="" aria-hidden="true" decoding="async" />
+            {thumb && near && <img className="ph" src={thumb} alt="" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = 'none'; }} />}
+            <span className="play"><Ico k="play" /></span>
+            {badges}
+            <div className="sc"><i /></div>
+        </div>
+    );
+};
+
+/* ---------- horizontal rail (v8 stage + scroll bar + prev/next + 3D tilt) ---------- */
+const Rail: React.FC<{
+    tag: string; title: string; count: number; unit: string; word: string; itemsKey: string;
+    prevLabel: string; nextLabel: string; children: React.ReactNode;
+}> = ({ tag, title, count, unit, word, itemsKey, prevLabel, nextLabel, children }) => {
+    const secRef = useRef<HTMLElement>(null);
+    const trackRef = useRef<HTMLDivElement>(null);
+    const barRef = useRef<HTMLDivElement>(null);
+    const thumbRef = useRef<HTMLElement>(null);
+    const dragRef = useRef({ active: false, x: 0, left: 0, moved: false });
+    const barDrag = useRef(false);
+    const [st, setSt] = useState({ p: 0, thumb: 0, off: 3, rtl: true, scrollable: false });
+    const calmRef = useRef(false);
+    const rafRef = useRef(0);
+
+    /* Coalesce scroll/resize events into one paint frame for smooth motion.
+       The scrollbar thumb + --p are written straight to the DOM every frame —
+       no React re-render while scrolling (that was the main source of jank). */
+    const upd = useCallback(() => {
+        if (rafRef.current) return;
+        rafRef.current = requestAnimationFrame(() => {
+            rafRef.current = 0;
+            const r = trackRef.current, bar = barRef.current, sec = secRef.current;
+            if (!r || !bar || !sec) return;
+            const rtl = getComputedStyle(r).direction === 'rtl';
+            const max = r.scrollWidth - r.clientWidth;
+            const raw = rtl ? -r.scrollLeft : r.scrollLeft;
+            const p = max > 2 ? Math.min(1, Math.max(0, raw / max)) : 0;
+            const w = Math.max(0, bar.clientWidth - 6);
+            const tw = Math.min(w, Math.max(44, w * r.clientWidth / (r.scrollWidth || 1)));
+            const off = 3 + p * (w - tw);
+            sec.style.setProperty('--p', String(p));
+            const th = thumbRef.current;
+            if (th) {
+                th.style.width = `${tw}px`;
+                th.style.left = rtl ? 'auto' : `${off}px`;
+                th.style.right = rtl ? `${off}px` : 'auto';
+            }
+            setSt(prev => {
+                if (Math.abs(prev.p - p) < .02 && prev.rtl === rtl && prev.scrollable === (max > 2)) return prev;
+                return { p, thumb: tw, off, rtl, scrollable: max > 2 };
+            });
+        });
+    }, []);
+
+    useEffect(() => {
+        calmRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const r = trackRef.current, bar = barRef.current;
+        if (!r) return;
+        upd();
+        const t = window.setTimeout(upd, 140);
+        r.addEventListener('scroll', upd, { passive: true });
+        window.addEventListener('resize', upd);
+        let ro: ResizeObserver | null = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            ro = new ResizeObserver(upd);
+            ro.observe(r);
+            if (bar) ro.observe(bar);
+        }
+        if (document.fonts?.ready) document.fonts.ready.then(upd).catch(() => { });
+        return () => {
+            window.clearTimeout(t);
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
+            rafRef.current = 0;
+            r.removeEventListener('scroll', upd);
+            window.removeEventListener('resize', upd);
+            if (ro) ro.disconnect();
+        };
+    }, [upd, itemsKey]);
+
+    useEffect(() => {
+        const onMove = (e: PointerEvent) => {
+            const r = trackRef.current, d = dragRef.current;
+            if (!r || !d.active) return;
+            const dx = e.clientX - d.x;
+            if (Math.abs(dx) > 6) d.moved = true;
+            if (d.moved) {
+                r.classList.add('drag');
+                r.scrollLeft = d.left - dx;
+            }
+        };
+        const onUp = () => {
+            const r = trackRef.current;
+            if (dragRef.current.active) dragRef.current.active = false;
+            if (r) r.classList.remove('drag');
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        return () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+        };
+    }, []);
+
+    const slide = (dir: 'prev' | 'next') => {
+        const r = trackRef.current;
+        if (!r) return;
+        const sign = dir === 'prev' ? (st.rtl ? 1 : -1) : (st.rtl ? -1 : 1);
+        r.scrollBy({ left: sign * r.clientWidth * .85, behavior: calmRef.current ? 'auto' : 'smooth' });
+    };
+
+    const seek = (e: React.PointerEvent<HTMLDivElement>) => {
+        const r = trackRef.current, bar = barRef.current;
+        if (!r || !bar) return;
+        const rtl = getComputedStyle(r).direction === 'rtl';
+        const max = r.scrollWidth - r.clientWidth;
+        if (max <= 2) return;
+        const b = bar.getBoundingClientRect();
+        const w = Math.max(0, b.width - 6);
+        const tw = Math.min(w, Math.max(44, w * r.clientWidth / (r.scrollWidth || 1)));
+        const f = rtl ? (b.right - e.clientX - tw / 2) / (b.width - tw || 1) : (e.clientX - b.left - tw / 2) / (b.width - tw || 1);
+        r.scrollLeft = (rtl ? -1 : 1) * Math.min(1, Math.max(0, f)) * max;
+    };
+
+    const onTrackDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        const r = trackRef.current;
+        if (r) dragRef.current = { active: true, x: e.clientX, left: r.scrollLeft, moved: false };
+    };
+    const onTrackMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (calmRef.current || e.pointerType !== 'mouse' || dragRef.current.moved) return;
+        const c = (e.target as Element).closest<HTMLElement>('.card');
+        const r = trackRef.current;
+        if (!c || !r || !r.contains(c)) return;
+        const b = c.getBoundingClientRect();
+        const px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+        c.style.setProperty('--mx', px * 100 + '%');
+        c.style.setProperty('--my', py * 100 + '%');
+        c.style.setProperty('--rx', (.5 - py) * 7 + 'deg');
+        c.style.setProperty('--ry', (px - .5) * 7 + 'deg');
+    };
+
+    return (
+        <section ref={secRef} className="sec stage" data-w={word} style={{ ['--p' as string]: st.p }}>
+            <div className="rh">
+                <span className="tt">{tag}</span>
+                <h3>{title}</h3>
+                <span className="ln" />
+                <small>{count} {unit}</small>
+                <button type="button" className="ib" aria-label={prevLabel} onClick={() => slide('prev')} disabled={!st.scrollable || st.p <= .01}><Ico k="prev" /></button>
+                <button type="button" className="ib" aria-label={nextLabel} onClick={() => slide('next')} disabled={!st.scrollable || st.p >= .99}><Ico k="next" /></button>
+            </div>
+            <div ref={trackRef} className="rail" onPointerDown={onTrackDown} onPointerMove={onTrackMove}
+                onClickCapture={e => { if (dragRef.current.moved) { e.preventDefault(); e.stopPropagation(); dragRef.current.moved = false; } }}>
+                {children}
+            </div>
+            <div ref={barRef} className="sbar" aria-hidden="true"
+                style={{ visibility: st.scrollable ? 'visible' : 'hidden' }}
+                onPointerDown={e => { barDrag.current = true; e.currentTarget.setPointerCapture(e.pointerId); seek(e); }}
+                onPointerMove={e => { if (barDrag.current) seek(e); }}
+                onPointerUp={e => { barDrag.current = false; try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* noop */ } }}
+                onPointerCancel={() => { barDrag.current = false; }}>
+                <i ref={thumbRef} style={{ width: st.thumb, left: st.rtl ? 'auto' : st.off, right: st.rtl ? st.off : 'auto' }} />
+            </div>
+        </section>
+    );
+};
 
 /* ---------- card shell ---------- */
 const Card: React.FC<{ delay: number; big?: boolean; onOpen: () => void; children: React.ReactNode; label: string }> = ({ delay, big, onOpen, children, label }) => {
@@ -233,7 +428,8 @@ function series(v: Vod): number[] {
         raw.push(Math.max(.08, (.55 + .45 * Math.sin(i / N * Math.PI * 1.6 + .4)) * (.4 + x)));
     }
     const sum = raw.reduce((a, b) => a + b, 0) || 1;
-    return raw.map(r => r / sum * Math.max(v.v, 1));
+    let acc = 0;
+    return raw.map(r => { acc += r / sum * Math.max(v.v, 1); return acc; });
 }
 
 const Curve: React.FC<{ v: Vod; vclips: Clip[]; onClip: (c: Clip) => void; L: (a: string, e: string) => string }> = ({ v, vclips, onClip, L }) => {
@@ -312,6 +508,7 @@ const Player: React.FC<{ item: PlayerItem; onClose: () => void; L: (a: string, e
         if (!video) return;
         let dead = false;
         let hls: any = null;
+        let netRetries = 0;
         setErr(false); setLoading(true); startedRef.current = false;
         const startPlay = () => {
             video.play().catch(() => { video.muted = true; video.play().catch(() => { }); });
@@ -323,7 +520,8 @@ const Player: React.FC<{ item: PlayerItem; onClose: () => void; L: (a: string, e
                 hls.on(Hls.Events.MANIFEST_PARSED, startPlay);
                 hls.on(Hls.Events.ERROR, (_e: any, data: any) => {
                     if (!data.fatal) return;
-                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+                    const code = data.response && data.response.code;
+                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !(code >= 400) && netRetries++ < 2) hls.startLoad();
                     else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
                     else { setErr(true); setLoading(false); }
                 });
@@ -510,15 +708,13 @@ const Player: React.FC<{ item: PlayerItem; onClose: () => void; L: (a: string, e
 /* ============================================================ */
 const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
     const L = useCallback((ar: string, en: string) => lang === 'ar' ? ar : en, [lang]);
-    const [vods, setVods] = useState<Vod[] | null>(null);
-    const [clips, setClips] = useState<Clip[] | null>(null);
+    const [vods, setVods] = useState<Vod[] | null>(ARCHIVE_VODS);
+    const [clips, setClips] = useState<Clip[] | null>(ARCHIVE_CLIPS);
     const [failed, setFailed] = useState(false);
     const [q, setQ] = useState('');
     const [ty, setTy] = useState('all');
     const [cat, setCat] = useState('all');
     const [srt, setSrt] = useState('new');
-    const [showAllVods, setShowAllVods] = useState(false);
-    const [showAllClips, setShowAllClips] = useState(false);
     const [favs, setFavs] = useState<Set<string>>(() => {
         try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch { return new Set(); }
     });
@@ -535,14 +731,16 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
     }, []);
     useEffect(() => () => clearTimeout(toastT.current), []);
 
-    /* real data — initial + silent refresh every 10 min */
+    /* real data — Kick الحقيقي المدمج + تحديث صامت كل 10 دقائق */
     const load = useCallback(async () => {
         const [vr, cr] = await Promise.all([
             kickFetch('https://kick.com/api/v2/channels/iabs/videos'),
             kickFetch('https://kick.com/api/v2/channels/iabs/clips'),
         ]);
-        if (vr) setVods(mapVods(vr));
-        if (cr) setClips(mapClips(cr));
+        const liveV = vr ? mapVods(vr) : [];
+        const liveC = cr ? mapClips(cr) : [];
+        if (liveV.length) setVods(prev => mergeById(prev || ARCHIVE_VODS, liveV).sort((a, b) => b.ts - a.ts));
+        if (liveC.length) setClips(prev => mergeById(prev || ARCHIVE_CLIPS, liveC).sort((a, b) => b.ts - a.ts));
         if (!vr && !cr) setFailed(true); else setFailed(false);
     }, []);
     useEffect(() => {
@@ -596,13 +794,6 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
         return [...list].sort((a, b) => srt === 'new' ? b.ts - a.ts : srt === 'long' ? b.dur - a.dur : b.v - a.v);
     }, [clips, ty, cat, ql, srt, favs, vodById]);
 
-    const displayVods = showAllVods ? shownVods : shownVods.slice(0, 6);
-    const displayClips = showAllClips ? shownClips : shownClips.slice(0, 9);
-
-    useEffect(() => {
-        setShowAllVods(false);
-        setShowAllClips(false);
-    }, [ty, cat, ql, srt]);
 
     /* date helpers */
     const dateFmt = useCallback((ts: number) => new Date(ts).toLocaleDateString(lang === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }), [lang]);
@@ -618,7 +809,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
     const totViews = V.reduce((a, v) => a + v.v, 0);
     const totHours = Math.round(V.reduce((a, v) => a + v.min, 0) / 60);
     const totClipViews = C.reduce((a, c) => a + c.v, 0);
-    const vph = (v: Vod) => Math.round(v.v / Math.max(v.min / 60, 1 / 60));
+    const vph = (v: Vod) => v.min > 0 ? Math.round(v.v / (v.min / 60)) : 0;
 
     /* modal navigation */
     const navList: (Vod | Clip)[] = modal?.k === 'v' ? (shownVods.length ? shownVods : V) : (shownClips.length ? shownClips : C);
@@ -662,7 +853,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
             kind: 'v', src: v.src, title: v.t, h: v.h, tot: v.sec, startAt: at,
             marks: vc.map(c => ({ f: Math.min(c.at / Math.max(v.sec, 1), 1), at: c.at, label: c.t })),
             kickUrl: `https://kick.com/iabs/videos/${v.uuid}`,
-            meta: `${dateFmt(v.ts)} · ${durTxt(v.min)} · ${fmt(v.v)} ${L('مشاهدة', 'views')}`,
+            meta: `${dateFmt(v.ts)} · ${durLabel(v)} · ${fmt(v.v)} ${L('مشاهدة', 'views')}`,
             reportLabel: L('تقرير الجلسة', 'Session report'),
             onReport: () => { setPlayer(null); setModal({ k: 'v', id: String(v.id) }); },
         });
@@ -670,7 +861,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
     const playClip = useCallback((c: Clip) => {
         const parent = vodById.get(c.vodId);
         setPlayer({
-            kind: 'c', src: c.src, title: c.t, h: c.h, tot: c.dur,
+            kind: 'c', src: c.src, title: c.t, h: c.h, tot: c.dur || 40,
             marks: [], kickUrl: `https://kick.com/iabs?clip=${c.id}`,
             meta: `${L('الصانع:', 'By:')} ${c.by} · ${fmt(c.v)} ${L('مشاهدة', 'views')}`,
             reportLabel: L('تقرير اللقطة', 'Clip report'),
@@ -689,13 +880,21 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
     const featured = V[0];
     const loadingData = vods === null || clips === null;
 
+    const viewsBadge = (v: Vod) => (
+        <span className={`b d${isFinaleVod(v) ? ' up' : ''}`} dir="ltr">{fmt(v.v)}</span>
+    );
+    const finaleBadge = (v: Vod) => isFinaleVod(v) ? (
+        <span className="b f"><Ico k="crown" />{L('خاتمة السلسلة', 'SERIES FINALE')}</span>
+    ) : null;
+
     const vodCard = (v: Vod, i: number) => (
         <Card key={v.id} delay={(i % 6) * .06} onOpen={() => setModal({ k: 'v', id: String(v.id) })} label={v.t}>
             <Tb h={v.h} thumb={v.thumb} onPlay={() => playVod(v)} label={`${L('تشغيل', 'Play')} ${v.t}`}
                 badges={<>
                     <span className="b e">{v.cat}</span>
-                    <span className="b c" dir="ltr">{durTxt(v.min)}</span>
-                    <span className="b d" dir="ltr">{fmt(v.v)}</span>
+                    <span className="b c" dir="ltr">{durLabel(v)}</span>
+                    {viewsBadge(v)}
+                    {finaleBadge(v)}
                 </>} />
             <Heart on={favs.has(`v${v.id}`)} onToggle={() => toggleFav(`v${v.id}`)} label={L('مفضلة', 'Favorite')} />
             <div className="cb">
@@ -709,14 +908,14 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
         </Card>
     );
 
-    const clipCard = (c: Clip, i: number, big = false) => {
+    const clipCard = (c: Clip, i: number) => {
         const parent = vodById.get(c.vodId);
         return (
-            <Card key={c.id} delay={(i % 6) * .06} big={big} onOpen={() => setModal({ k: 'c', id: c.id })} label={c.t}>
+            <Card key={c.id} delay={(i % 6) * .06} onOpen={() => setModal({ k: 'c', id: c.id })} label={c.t}>
                 <Tb h={c.h} thumb={c.thumb} onPlay={() => playClip(c)} label={`${L('تشغيل', 'Play')} ${c.t}`}
                     badges={<>
                         <span className="b a">{srt === 'views' ? `#${i + 1}` : 'CLIP'}</span>
-                        <span className="b c" dir="ltr">{c.at > 0 ? hm(c.at / 60) : hms(c.dur)}</span>
+                        <span className="b c" dir="ltr">{hms(c.dur)}</span>
                         <span className="b d" dir="ltr">{fmt(c.v)}</span>
                     </>} />
                 <Heart on={favs.has(`c${c.id}`)} onToggle={() => toggleFav(`c${c.id}`)} label={L('مفضلة', 'Favorite')} />
@@ -772,9 +971,9 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
             <div ref={ref} className={`sh rv ${inView ? 'in' : ''}`}>
                 <span className="num" aria-hidden="true">03</span>
                 <div className="tx">
-                    <span className="tag">ARCHIVE</span>
-                    <h2>{L('آخر اللقطات والفيديوهات', 'Latest Clips & Videos')}</h2>
-                    <p>{L('كل بثوث iABS ولقطاته. افتح أي بث لتشوف تقرير الجلسة كاملاً.', 'Every iABS stream and clip. Open any VOD for the full session report.')}</p>
+                    <span className="tag">STREAM VAULT</span>
+                    <h2>{L('مكتبة البثوث', 'Stream Vault')}</h2>
+                    <p>{L('تسجيلات البثوث السابقة.', 'Past stream recordings.')}</p>
                 </div>
                 <span className="ln" />
             </div>
@@ -788,8 +987,9 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                 <Tb h={v.h} thumb={v.thumb} cls="big" onPlay={() => playVod(v)} label={`${L('تشغيل', 'Play')} ${v.t}`}
                     badges={<>
                         <span className="b a">{L('الأحدث', 'LATEST')}</span>
-                        <span className="b c" dir="ltr">{durTxt(v.min)}</span>
-                        <span className="b d" dir="ltr">{fmt(v.v)}</span>
+                        <span className="b c" dir="ltr">{durLabel(v)}</span>
+                        {viewsBadge(v)}
+                        {finaleBadge(v)}
                     </>} />
                 <div className="fi">
                     <span className="pub"><i />PUBLIC</span>
@@ -801,7 +1001,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                     </div>
                     <div className="pills">{v.tags.map(t => <span key={t}>{t}</span>)}</div>
                     <div className="acts">
-                        <Cta title={L('مشاهدة التسجيل', 'Watch the VOD')} sub={`${durTxt(v.min)} · ${fmt(v.v)} ${L('مشاهدة', 'views')}`} onClick={() => playVod(v)} />
+                        <Cta title={L('مشاهدة التسجيل', 'Watch the VOD')} sub={`${durLabel(v)} · ${fmt(v.v)} ${L('مشاهدة', 'views')}`} onClick={() => playVod(v)} />
                         <button className="sbtn" onClick={() => setModal({ k: 'v', id: String(v.id) })}><Ico k="bolt" />{L('تقرير الجلسة', 'Session report')}</button>
                     </div>
                 </div>
@@ -825,8 +1025,9 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                         <Tb h={modalVod.h} thumb={modalVod.thumb} cls="big" onPlay={() => playVod(modalVod)} label={`${L('تشغيل', 'Play')} ${modalVod.t}`}
                             badges={<>
                                 <span className="b a">VOD</span>
-                                <span className="b c" dir="ltr">{durTxt(modalVod.min)}</span>
-                                <span className="b d" dir="ltr">{fmt(modalVod.v)}</span>
+                                <span className="b c" dir="ltr">{durLabel(modalVod)}</span>
+                                {viewsBadge(modalVod)}
+                                {finaleBadge(modalVod)}
                             </>} />
                         <div className="kp">
                             <div className="kt">
@@ -843,7 +1044,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                             </div>
                             <div className="kt">
                                 <div className="tp"><span className="ic2"><Ico k="clk" /></span><Dl d={delta(modalVod.min, v => v.min, modalVod)} /></div>
-                                <b data-n>{durTxt(modalVod.min)}</b><span>{L('المدة', 'Duration')}</span>
+                                <b data-n>{durLabel(modalVod)}</b><span>{L('المدة', 'Duration')}</span>
                             </div>
                         </div>
                         <div className="box">
@@ -872,7 +1073,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                                 </div>
                             ) : <div className="empty">{L('ما في لقطات لهذا البث بعد.', 'No clips from this stream yet.')}</div>}
                         </div>
-                        {dockBar(`v${modalVod.id}`, '#ff2f3a', L('مشاهدة التسجيل', 'Watch the VOD'), `${durTxt(modalVod.min)} · ${fmt(modalVod.v)} ${L('مشاهدة', 'views')}`, () => playVod(modalVod), `https://kick.com/iabs/videos/${modalVod.uuid}`)}
+                        {dockBar(`v${modalVod.id}`, '#ff2f3a', L('مشاهدة التسجيل', 'Watch the VOD'), `${durLabel(modalVod)} · ${fmt(modalVod.v)} ${L('مشاهدة', 'views')}`, () => playVod(modalVod), `https://kick.com/iabs/videos/${modalVod.uuid}`)}
                     </div>
                 </div>
             )}
@@ -899,8 +1100,8 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                                 <h5>{L('من بث', 'From stream')}</h5>
                                 {parent ? (
                                     <>
-                                        <div className="mm"><span><b>{parent.t}</b></span><span>{dateFmt(parent.ts)} · {durTxt(parent.min)}</span></div>
-                                        <Cta pc="#6b78ff" icon="bolt" title={L('افتح تقرير الجلسة', 'Open session report')} sub={`${durTxt(parent.min)} · ${fmt(parent.v)} ${L('مشاهدة', 'views')}`}
+                                        <div className="mm"><span><b>{parent.t}</b></span><span>{dateFmt(parent.ts)} · {durLabel(parent)}</span></div>
+                                        <Cta pc="#6b78ff" icon="bolt" title={L('افتح تقرير الجلسة', 'Open session report')} sub={`${durLabel(parent)} · ${fmt(parent.v)} ${L('مشاهدة', 'views')}`}
                                             onClick={() => setModal({ k: 'v', id: String(parent.id) })} />
                                     </>
                                 ) : <div className="mm"><span>{L('البث الأصلي غير متاح في الأرشيف.', 'The original stream is not in the archive.')}</span></div>}
@@ -976,37 +1177,26 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
                     ]} />
                 </div>
             </Rv>
+            <Rv className="cvh">
+                <span className="eq" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+                <h2>شريط الذكريات</h2>
+                <span className="eq" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+                <p>{L('اسحب يمين ويسار وشوف كل الفيديوهات واللقطات', 'Swipe through every video and clip')}</p>
+            </Rv>
             {ty !== 'clip' && (
-                <Rv className="sec">
-                    <div className="rh">
-                        <span className="tt">VODS</span>
-                        <h3>{L('البثوث السابقة', 'Past streams')}</h3>
-                        <span className="ln" />
-                        <span className="section-actions">
-                            <small>{displayVods.length}{shownVods.length > 6 ? ` / ${shownVods.length}` : ''} {L('بث', 'VODs')}</small>
-                            {shownVods.length > 6 && <button className="all-items" onClick={() => setShowAllVods(v => !v)}>{showAllVods ? L('إظهار الأقل', 'Show less') : L('جميع الفيديوهات', 'All videos')}</button>}
-                        </span>
-                    </div>
-                    <div className="vg">
-                        {displayVods.length ? displayVods.map(vodCard) : <div className="empty">{L('ما في بثوث مطابقة. جرّب كلمة ثانية أو غيّر الفلتر.', 'No matching VODs. Try another keyword or filter.')}</div>}
-                    </div>
-                </Rv>
+                <Rail tag="VIDEOS" title={L('الفيديوهات', 'Videos')} count={shownVods.length} unit={L('بث', 'VODs')} word="VIDEOS"
+                    itemsKey={`v|${shownVods.length}|${srt}|${cat}|${ql}|${favCount}`}
+                    prevLabel={L('السابق', 'Previous')} nextLabel={L('التالي', 'Next')}>
+                    {shownVods.length ? shownVods.map((v, i) => vodCard(v, i)) : <div className="empty">{L('ما في بثوث مطابقة. جرّب كلمة ثانية أو غيّر الفلتر.', 'No matching VODs. Try another keyword or filter.')}</div>}
+                </Rail>
             )}
+            {ty !== 'clip' && ty !== 'vod' && <div className="wave" aria-hidden="true" />}
             {ty !== 'vod' && (
-                <Rv className="sec">
-                    <div className="rh">
-                        <span className="tt">CLIPS</span>
-                        <h3>{L('آخر اللقطات', 'Latest clips')}</h3>
-                        <span className="ln" />
-                        <span className="section-actions">
-                            <small>{displayClips.length}{shownClips.length > 9 ? ` / ${shownClips.length}` : ''} {L('لقطة', 'clips')}</small>
-                            {shownClips.length > 9 && <button className="all-items" onClick={() => setShowAllClips(v => !v)}>{showAllClips ? L('إظهار الأقل', 'Show less') : L('جميع اللقطات', 'All clips')}</button>}
-                        </span>
-                    </div>
-                    <div className="cg">
-                        {displayClips.length ? displayClips.map((c, i) => clipCard(c, i, i === 0 && displayClips.length > 2)) : <div className="empty">{L('ما في لقطات مطابقة.', 'No matching clips.')}</div>}
-                    </div>
-                </Rv>
+                <Rail tag="CLIPS" title={L('اللقطات', 'Clips')} count={shownClips.length} unit={L('لقطة', 'clips')} word="CLIPS"
+                    itemsKey={`c|${shownClips.length}|${srt}|${cat}|${ql}|${favCount}`}
+                    prevLabel={L('السابق', 'Previous')} nextLabel={L('التالي', 'Next')}>
+                    {shownClips.length ? shownClips.map((c, i) => clipCard(c, i)) : <div className="empty">{L('ما في لقطات مطابقة.', 'No matching clips.')}</div>}
+                </Rail>
             )}
             {portal}
         </div>

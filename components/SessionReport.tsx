@@ -1000,8 +1000,8 @@ const SessionReport: React.FC<{ lang: Language }> = ({ lang }) => {
             <Rv className="session-head">
                 <span className="session-head-num" dir="ltr">04</span>
                 <div className="session-head-copy">
-                    <span className="session-head-tag" dir="ltr">SESSION REPORT</span>
-                    <h2>{L('تقرير الجلسة الأخيرة', 'Last session report')}</h2>
+                    <span className="session-head-tag" dir="ltr">SESSION ECHO</span>
+                    <h2>{L('صدى الجلسة الأخيرة', 'Echo of the Last Session')}</h2>
                     <p>{L('ملخص كامل لأحدث بثوث Kick واللقطات والإحصائيات.', 'A complete summary of the latest Kick sessions, clips and stats.')}</p>
                 </div>
                 <span className="session-head-line" />

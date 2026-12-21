@@ -511,6 +511,11 @@
 .absup .fc .ri > svg { width: 44px; height: 44px; }
 
 .absup .crown {
+  position: static;
+  top: auto;
+  left: auto;
+  translate: none;
+  z-index: auto;
   width: 48px;
   height: 48px;
   color: var(--pc);
@@ -670,6 +675,11 @@
 
 /* ---------- avatar ---------- */
 .absup .av {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+  translate: none;
+  z-index: auto;
   width: 46px;
   height: 46px;
   border-radius: 16px;

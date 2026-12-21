@@ -1,75 +1,72 @@
-import React, { useEffect, useRef, useState } from 'react';
-import './Archive60.css';
+import React, { useEffect, useRef } from 'react';
 
 type Props = { lang: 'ar' | 'en' };
 
-/** Keep the archive identical to the supplied abs-sixty (1).html reference. */
+/**
+ * Self-contained "60 days" archive embed (public/abs-sixty-embed-snippet.html).
+ * Injected inline — its styles are scoped to #abs60 and it uses container
+ * queries, so it adapts to the section width without an iframe.
+ */
 export default function Archive60(_props: Props) {
-  const [srcDoc, setSrcDoc] = useState('');
-  const frameRef = useRef<HTMLIFrameElement>(null);
-
-  const fitFrame = () => {
-    const frame = frameRef.current;
-    const doc = frame?.contentDocument;
-    if (!frame || !doc) return;
-    // The mobile layout builds the award cards after the iframe's first paint.
-    // Include the full document bounds so the cards cannot be clipped by the
-    // iframe viewport while the page is still settling.
-    const height = Math.max(
-      doc.documentElement?.scrollHeight || 0,
-      doc.documentElement?.offsetHeight || 0,
-      doc.body?.scrollHeight || 0,
-      doc.body?.offsetHeight || 0
-    );
-    if (height > 0) frame.style.height = `${height + 8}px`;
-  };
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const host = hostRef.current;
+    if (!host || host.querySelector('#abs60')) return;
     let active = true;
-      fetch('/abs-sixty-section.html')
+    const added: Node[] = [];
+
+    fetch('/abs-sixty-embed-snippet.html')
       .then((response) => response.text())
       .then((html) => {
-        if (!active) return;
-        setSrcDoc(html);
-      })
-      .catch(() => setSrcDoc(''));
-    return () => { active = false; };
-  }, []);
+        if (!active || !hostRef.current) return;
+        const doc = new DOMParser().parseFromString(html, 'text/html');
 
-  useEffect(() => {
-    const onPortalNavigate = (event: MessageEvent) => {
-      if (!event.data || event.data.type !== 'abs60-navigate') return;
-      const url = String(event.data.url || '/60day/index.html#wall');
+        // Fonts + the scoped <style> block belong in <head>.
+        doc.querySelectorAll('link, style').forEach((node) => {
+          const el = document.importNode(node, true);
+          document.head.appendChild(el);
+          added.push(el);
+        });
+
+        const markup = doc.getElementById('abs60');
+        const script = doc.querySelector('script');
+        if (markup) hostRef.current.appendChild(document.importNode(markup, true));
+        if (script) {
+          const s = document.createElement('script');
+          s.textContent = script.textContent || '';
+          hostRef.current.appendChild(s);
+          added.push(s);
+        }
+      })
+      .catch(() => {});
+
+    // Archive CTAs navigate to /60day with the arrival-portal flag, same as
+    // the old iframe postMessage flow.
+    const onClick = (e: MouseEvent) => {
+      const anchor = (e.target as HTMLElement | null)?.closest?.('a[data-link]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      e.preventDefault();
       try { sessionStorage.setItem('abs60', '1'); } catch {}
-      // Navigation happens first; the destination plays the portal on arrival.
-      window.location.href = url;
+      window.location.href = anchor.getAttribute('href') || '/60day/index.html#wall';
     };
-    window.addEventListener('message', onPortalNavigate);
-    return () => window.removeEventListener('message', onPortalNavigate);
+    host.addEventListener('click', onClick);
+
+    return () => {
+      active = false;
+      host.removeEventListener('click', onClick);
+      added.forEach((node) => node.parentNode?.removeChild(node));
+      host.querySelector('#abs60')?.remove();
+      host.querySelectorAll('script').forEach((s) => s.remove());
+    };
   }, []);
 
   return (
-    <section id="archive60" className="archive60-reference" aria-label="أرشيف الستين يوم">
-      <iframe
-        ref={frameRef}
-        title="أرشيف الستين يوم"
-        srcDoc={srcDoc}
-        loading="eager"
-        scrolling="no"
-        onLoad={() => {
-          fitFrame();
-          [100, 300, 700, 1200].forEach((delay) => window.setTimeout(fitFrame, delay));
-
-          // Keep the frame in sync when the responsive award grid reflows.
-          const doc = frameRef.current?.contentDocument;
-          if (doc && typeof ResizeObserver !== 'undefined') {
-            const observer = new ResizeObserver(fitFrame);
-            if (doc.documentElement) observer.observe(doc.documentElement);
-            if (doc.body) observer.observe(doc.body);
-            window.setTimeout(() => observer.disconnect(), 2500);
-          }
-        }}
-      />
-    </section>
+    <section
+      ref={hostRef}
+      id="archive60"
+      className="archive60-reference"
+      aria-label="أرشيف الإنجازات"
+    />
   );
 }
