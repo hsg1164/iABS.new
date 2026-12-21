@@ -1,0 +1,150 @@
+/* SubscriptionHelp — نافذة "حل مشكلة الاشتراك" (بطاقة برق / Apple Pay) */
+.subm-ov{
+  --red:#ff2f3a; --red2:#c0161f; --hot:#ff8a8f; --bone:#ece6db; --mute:#b7a9a5;
+  --f:"Tajawal",Tahoma,Arial,sans-serif; --fh:"Changa","Tajawal",Tahoma,sans-serif;
+  position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:16px;
+  background:rgba(4,1,1,.84);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  font-family:var(--f); color:var(--bone); line-height:1.5; direction:rtl; text-align:right;
+  animation:subm-fade .25s ease;
+}
+.subm-ov *,.subm-ov *::before,.subm-ov *::after{box-sizing:border-box}
+.subm-ov button{font-family:inherit; cursor:pointer}
+
+.subm-card{
+  position:relative; width:min(600px,100%); max-height:min(96dvh,860px);
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  padding:20px 22px 18px; display:grid; gap:11px;
+  border-radius:30px;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,47,58,.22), transparent 62%),
+    linear-gradient(180deg,#1a090a 0%,#0c0505 46%,#070303 100%);
+  box-shadow:
+    0 0 0 1px rgba(255,47,58,.5),
+    0 0 0 7px rgba(255,47,58,.06),
+    0 34px 90px rgba(0,0,0,.82),
+    inset 0 1px 0 rgba(255,255,255,.07);
+  animation:subm-in .38s cubic-bezier(.2,.8,.2,1);
+  scrollbar-width:thin; scrollbar-color:var(--red2) rgba(255,255,255,.05);
+}
+.subm-card::before{
+  content:""; position:absolute; inset-inline:18%; top:0; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,transparent,var(--hot),transparent);
+  box-shadow:0 0 14px var(--red); pointer-events:none;
+}
+.subm-card::-webkit-scrollbar{width:8px}
+.subm-card::-webkit-scrollbar-track{background:rgba(255,255,255,.04); border-radius:8px}
+.subm-card::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--red),var(--red2)); border-radius:8px}
+
+.subm-x{
+  position:absolute; top:14px; inset-inline-end:14px; z-index:3;
+  width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+  border:1px solid rgba(255,47,58,.5); background:rgba(255,47,58,.14); color:#ffd9db;
+  transition:background .25s, color .25s, transform .25s;
+}
+.subm-x:hover{background:var(--red); color:#fff; transform:rotate(90deg)}
+.subm-x svg{width:15px; height:15px; display:block}
+
+.subm-head{display:flex; align-items:center; gap:12px; padding-inline-end:44px}
+.subm-ico{
+  width:44px; height:44px; flex:none; border-radius:16px; display:grid; place-items:center; color:#fff;
+  background:linear-gradient(145deg,#ff4b53,var(--red2));
+  box-shadow:0 0 28px -6px var(--red), inset 0 0 0 1px rgba(255,255,255,.25);
+}
+.subm-ico svg{width:24px; height:24px; display:block}
+.subm-eyebrow{
+  display:inline-flex; align-items:center; gap:7px;
+  font:800 11px var(--fh); letter-spacing:.4px; color:#ffa1a5;
+}
+.subm-eyebrow::before{
+  content:""; width:6px; height:6px; transform:rotate(45deg);
+  background:var(--red); box-shadow:0 0 8px var(--red);
+}
+.subm-head h3{
+  margin:3px 0 0; font:800 26px/1.15 var(--fh); color:#fff; letter-spacing:.3px;
+  text-shadow:0 0 22px rgba(255,47,58,.35);
+}
+
+.subm-lead{
+  margin:0; padding:10px 13px; border-radius:14px;
+  font-size:13.5px; font-weight:500; color:#f5ece7;
+  background:linear-gradient(90deg, rgba(255,47,58,.15), rgba(255,47,58,.035));
+  border:1px solid rgba(255,47,58,.24); border-inline-start:3px solid var(--red);
+}
+
+.subm-steps{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.subm-steps li{
+  display:flex; align-items:flex-start; gap:11px; padding:8px 11px;
+  border-radius:14px; background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.06);
+  transition:background .25s, border-color .25s;
+}
+.subm-steps li:hover{background:rgba(255,47,58,.08); border-color:rgba(255,47,58,.32)}
+.subm-n{
+  flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  font:800 14px/1 var(--fh); color:#fff;
+  background:linear-gradient(180deg,#ff4b53,var(--red2));
+  box-shadow:0 0 14px -3px var(--red), inset 0 0 0 1px rgba(255,255,255,.22);
+}
+.subm-steps b{display:block; font:800 14.5px/1.35 var(--fh); color:#fff}
+.subm-steps p{margin:2px 0 0; font-size:12.5px; color:var(--mute); line-height:1.55}
+
+.subm-gal{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.subm-gal figure{
+  margin:0; display:grid; gap:6px; padding:8px; border-radius:16px; cursor:zoom-in;
+  background:rgba(255,255,255,.035); border:1px solid rgba(255,47,58,.24);
+  transition:border-color .25s, box-shadow .25s, transform .25s;
+}
+.subm-gal figure:hover{
+  border-color:rgba(255,47,58,.65); transform:translateY(-2px);
+  box-shadow:0 14px 32px -16px var(--red);
+}
+.subm-gal img{
+  display:block; width:100%; height:168px; object-fit:contain;
+  border-radius:10px; background:#0a0505;
+}
+.subm-gal figcaption{text-align:center; font:800 11.5px var(--fh); color:#ffb3b6; letter-spacing:.2px}
+
+.subm-done{
+  display:grid; gap:3px; text-align:center; padding:9px 14px; border-radius:16px;
+  background:linear-gradient(180deg, rgba(61,255,122,.08), rgba(255,47,58,.06));
+  border:1px solid rgba(255,47,58,.3);
+}
+.subm-done b{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; flex-wrap:wrap;
+  font:800 14.5px/1.5 var(--fh); color:#fff;
+}
+.subm-done b svg{width:17px; height:17px; flex:none; color:#3dff7a; filter:drop-shadow(0 0 6px rgba(61,255,122,.6))}
+.subm-done span{font-size:12px; color:var(--mute)}
+
+.subm-zoom{
+  position:fixed; inset:0; z-index:10020; display:grid; place-items:center; padding:16px;
+  background:rgba(2,0,0,.95); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  cursor:zoom-out; animation:subm-fade .2s ease;
+}
+.subm-zoom img{
+  max-width:min(94vw,760px); max-height:92dvh; width:auto; height:auto; display:block;
+  border-radius:16px; cursor:default;
+  box-shadow:0 0 0 1px rgba(255,47,58,.5), 0 30px 90px rgba(0,0,0,.85);
+}
+.subm-zoom .subm-x{position:fixed; top:16px; inset-inline-end:16px}
+
+@keyframes subm-fade{from{opacity:0}}
+@keyframes subm-in{from{opacity:0; transform:translateY(22px) scale(.94)}}
+
+@media (max-width:480px){
+  .subm-ov{padding:10px}
+  .subm-card{padding:18px 14px 16px; border-radius:24px; gap:11px}
+  .subm-head h3{font-size:22px}
+  .subm-steps li{padding:8px 10px; gap:9px}
+  .subm-steps p{font-size:12px}
+  .subm-gal img{height:150px}
+  .subm-done b{font-size:13.5px}
+}
+@media (max-height:700px){
+  .subm-gal img{height:150px}
+}
+@media (prefers-reduced-motion:reduce){
+  .subm-ov,.subm-card,.subm-zoom{animation:none}
+  .subm-x,.subm-gal figure,.subm-steps li{transition:none}
+}

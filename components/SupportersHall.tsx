@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChannelInfo, Language, LeaderboardData, LeaderboardEntry } from '../types';
 import './SupportersHall.css';
+import SubscriptionHelp from './SubscriptionHelp';
 
 interface SupportersHallProps {
   lang: Language;
@@ -42,6 +43,7 @@ export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInf
   const [hovered, setHovered] = useState<string | null>(null);
   const [modalUser, setModalUser] = useState<string | null>(null);
   const [toast, setToast] = useState('');
+  const [subHelp, setSubHelp] = useState(false);
 
   const META: Record<BoardKey, { t: string; s: string }> = ar
     ? { best: { t: 'الأساطير', s: 'الأفضل على الإطلاق' }, week: { t: 'أسبوعياً', s: 'نجوم هذا الأسبوع' }, month: { t: 'شهرياً', s: 'أبطال هذا الشهر' } }
@@ -273,7 +275,13 @@ export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInf
             </div>
           </div>
           <div className="hr">
-            <h3>{ar ? 'سلّم الرتب' : 'Rank Ladder'}<span>{ar ? 'اضغط على أي رتبة' : 'Tap any rank'}</span></h3>
+            <div className="hr-h">
+              <h3>{ar ? 'سلّم الرتب' : 'Rank Ladder'}<span>{ar ? 'اضغط على أي رتبة' : 'Tap any rank'}</span></h3>
+              <button type="button" className="btn help" onClick={() => setSubHelp(true)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" /><path d="M2.5 10h19" /><path d="M6.5 15h4" /></svg>
+                {ar ? 'حل مشكلة الاشتراك' : 'Fix subscription issue'}
+              </button>
+            </div>
             <div className="steps">
               {RANKS.map((r, i) => (
                 <button key={r.k} type="button" className={'st' + (rank === i ? ' on' : '')} style={{ '--g': r.g } as React.CSSProperties}
@@ -339,6 +347,7 @@ export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInf
             {modal}
           </div>
           <div className={'toast' + (toast ? ' on' : '')}>{toast}</div>
+          <SubscriptionHelp open={subHelp} onClose={() => setSubHelp(false)} />
         </div>,
         document.body
       )}
