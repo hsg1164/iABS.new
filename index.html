@@ -62,8 +62,8 @@
     }
   </script>
 
-  <link rel="preload" as="image" href="/abs-home-background-mobile.jpg" media="(max-width: 767px)" fetchpriority="high">
-  <link rel="preload" as="image" href="/abs-home-background.jpg" media="(min-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/abs-bg-mobile.jpg" media="(max-width: 767px)" fetchpriority="high">
+  <link rel="preload" as="image" href="/abs-bg.jpg" media="(min-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" href="/favicon-192.png" fetchpriority="high">
 
   <!-- الخطوط: أوزان أقل + preconnect -->
@@ -96,10 +96,10 @@
     html { scroll-behavior: smooth; overflow-x: hidden; }
     body { background: #050505; color: #fff; margin: 0; overflow-x: hidden; font-family: "Tajawal", Tahoma, Arial, sans-serif; }
     .responsive_bg {
-      background-image: url('/abs-home-background-mobile.jpg');
-      background-size: cover; background-position: center top; background-repeat: no-repeat;
+      background-image: url('/abs-bg-mobile.jpg');
+      background-size: cover; background-position: center; background-repeat: no-repeat;
     }
-    @media (min-width: 768px) { .responsive_bg { background-image: url('/abs-home-background.jpg'); } }
+    @media (min-width: 768px) { .responsive_bg { background-image: url('/abs-bg.jpg'); } }
     .reveal { opacity: 0; transform: translateY(30px) scale(0.995); }
     .reveal.is-visible { opacity: 1; transform: none; }
     @keyframes bootspin { to { transform: rotate(360deg); } }

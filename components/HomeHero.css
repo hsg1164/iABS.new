@@ -47,11 +47,11 @@
   pointer-events: none;
 }
 .abshome .bg-fixed.overlay {
-  background: linear-gradient(rgba(6,2,2,.42),rgba(6,2,2,.74)), url('/abs-home-background.jpg') center/cover no-repeat;
+  background: linear-gradient(rgba(6,2,2,.12),rgba(6,2,2,.32)), url('/abs-bg.jpg') center/cover no-repeat;
 }
 @media (max-width:700px) {
   .abshome .bg-fixed.overlay {
-    background: linear-gradient(rgba(6,2,2,.4),rgba(6,2,2,.74)), url('/abs-home-background-mobile.jpg') center/cover no-repeat;
+    background: linear-gradient(rgba(6,2,2,.12),rgba(6,2,2,.32)), url('/abs-bg-mobile.jpg') center/cover no-repeat;
   }
 }
 .abshome .bg-fixed.glow {

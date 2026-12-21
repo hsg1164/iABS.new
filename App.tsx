@@ -26,8 +26,8 @@ const DEFAULT_PROFILE_IMAGE = "favicon-192.png";
 import { kickFetch } from './utils/kickApi';
 import { getAllSocialMediaStats, formatFollowerCount, readSocialCache, SOCIAL_TTL_MS, FALLBACK } from './utils/socialMediaApi';
 
-const PC_BACKGROUND = "abs-home-background.jpg";
-const MOBILE_BACKGROUND = "abs-home-background-mobile.jpg";
+const PC_BACKGROUND = "abs-bg.jpg";
+const MOBILE_BACKGROUND = "abs-bg-mobile.jpg";
 const CHANNEL_SLUG = 'iabs';
 
 const createSocialLink = (key: string, value: string, followerCount?: string, specialDetail?: string): SocialLink | null => {

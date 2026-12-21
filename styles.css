@@ -43,7 +43,7 @@ body {
    Backgrounds
    ============================================================ */
 .responsive_bg {
-  background-image: url('/abs-home-background-mobile.jpg');
+  background-image: url('/abs-bg-mobile.jpg');
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
@@ -51,7 +51,7 @@ body {
   will-change: auto;
 }
 @media (min-width: 768px) {
-  .responsive_bg { background-image: url('/abs-home-background.jpg'); }
+  .responsive_bg { background-image: url('/abs-bg.jpg'); }
 }
 
 .grain::after {

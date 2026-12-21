@@ -73,10 +73,15 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- خلفية طبقية: أورورا + حبيبات ---------- */
 .bg-stage { position: fixed; inset: 0; z-index: -2; overflow: hidden; background:
-  radial-gradient(1100px 700px at 85% -10%, rgba(90, 15, 24, 0.5), transparent 62%),
-  radial-gradient(900px 650px at -10% 40%, rgba(139, 18, 32, 0.32), transparent 60%),
-  radial-gradient(700px 500px at 55% 110%, rgba(201, 175, 166, 0.12), transparent 65%),
-  linear-gradient(180deg, #100608 0%, var(--bg) 45%, #060405 100%);
+  linear-gradient(rgba(6,2,2,.22), rgba(6,2,2,.48)),
+  url("../abs-bg.jpg") center / cover no-repeat,
+  #080608;
+}
+@media (max-width: 700px) {
+  .bg-stage { background:
+    linear-gradient(rgba(6,2,2,.2), rgba(6,2,2,.45)),
+    url("../abs-bg-mobile.jpg") center / cover no-repeat,
+    #080608; }
 }
 .bg-stage i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.5; will-change: transform; }
 .bg-stage .a1 { width: 46vw; height: 46vw; right: -12vw; top: -14vw; background: radial-gradient(circle, rgba(255, 45, 45, 0.2), transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }

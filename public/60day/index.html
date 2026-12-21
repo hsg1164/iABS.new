@@ -222,7 +222,8 @@ html.wall-only .topnav { display:none !important; }
 body > nav.topnav, body > header.hero, main > .arch-sec { display:none !important; }
 :root{--fh:"Changa","Tajawal",Tahoma,sans-serif;--f:"Tajawal",Tahoma,Arial,sans-serif}
 body{font-family:var(--f);background:#080404}
-.bg-stage{background:linear-gradient(rgba(6,2,2,.52),rgba(6,2,2,.78)),url('../bg-pc.jpg') center/cover no-repeat !important}
+.bg-stage{background:linear-gradient(rgba(6,2,2,.22),rgba(6,2,2,.48)),url('../abs-bg.jpg') center/cover no-repeat !important}
+@media(max-width:700px){.bg-stage{background:linear-gradient(rgba(6,2,2,.2),rgba(6,2,2,.45)),url('../abs-bg-mobile.jpg') center/cover no-repeat !important}}
 .art2 .ringa{--rs:min(400px,86vw);position:relative;width:var(--rs);height:var(--rs);flex:none}
 .art2 .ringa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .art2 .ringa .sg{opacity:0}.art2 .ringa.go .sg{animation:wall2-sg .35s cubic-bezier(.2,.9,.3,1.3) forwards;animation-delay:calc(var(--i)*22ms)}
