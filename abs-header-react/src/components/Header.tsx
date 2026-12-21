@@ -12,9 +12,13 @@ interface HeaderProps {
   lang?: Lang;
   /** Called when the user presses the language switch. */
   onToggleLang?: () => void;
+  /** Whether the streamer is live right now — swaps the status pill for a stats shortcut. */
+  isLive?: boolean;
+  /** Current viewer count, shown on the live pill. */
+  viewers?: number;
 }
 
-export default function Header({ lang: controlledLang, onToggleLang }: HeaderProps = {}) {
+export default function Header({ lang: controlledLang, onToggleLang, isLive = false, viewers = 0 }: HeaderProps = {}) {
   const hdRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
@@ -165,7 +169,18 @@ export default function Header({ lang: controlledLang, onToggleLang }: HeaderPro
         </nav>
 
         <div className="tl">
-          <span className="st"><i /><b>{t.off}</b></span>
+          {isLive ? (
+            <a className="st live" href="#live">
+              <i />
+              <b>{t.live}</b>
+              {viewers > 0 && <span className="vw" dir="ltr">{viewers.toLocaleString()}</span>}
+            </a>
+          ) : (
+            <a className="st stats" href="#stats-area">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18" /><path d="M7 15v3M12 10v8M17 6v12" /></svg>
+              <b>{t.stats}</b>
+            </a>
+          )}
           <a className="ar" href="#archive">
             <span className="rg">
               <svg viewBox="0 0 30 30"><circle className="t" cx="15" cy="15" r="12" /><circle className="p" cx="15" cy="15" r="12" /></svg>

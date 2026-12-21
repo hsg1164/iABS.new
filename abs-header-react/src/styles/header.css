@@ -80,6 +80,12 @@
 .hd.sc .st b{font-size:11px;font-weight:700;letter-spacing:0}
 .hd.sc .st,.hd.sc .ar,.hd.sc .nb{background:transparent;clip-path:none;box-shadow:none}
 .st i{width:7px;height:7px;border-radius:50%;background:#777}
+.st:hover{background:rgba(255,47,58,.14)}
+.st.live i{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.6s infinite}
+.st.live b{color:#ffb0b4}
+.st .vw{font:800 10px var(--fh);color:var(--mute);letter-spacing:.3px}
+.st.stats svg{width:13px;height:13px;color:var(--mute);transition:color .3s,transform .3s var(--ease)}
+.st.stats:hover svg{color:var(--red);transform:translateY(-1px) scale(1.12)}
 .ar{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 12px;background:transparent;clip-path:none;transition:background .3s}
 .ar:hover{background:rgba(255,47,58,.18)}
 .rg{position:relative;width:30px;height:30px;display:grid;place-items:center}

@@ -621,8 +621,8 @@ const SupportSection: React.FC<{ lang: Language; no?: string }> = ({ lang, no = 
       <div className={`sh ${rv}`} style={{ marginTop: 34 }}>
         <span className="num" dir="ltr">{nextNo}</span>
         <div className="tx">
-          <span className="tag">BACKSTAGE HEROES</span>
-          <h2>{ar ? 'خلف الكواليس' : 'Behind the Scenes'}</h2>
+          <span className="tag">TOP SUPPORTERS</span>
+          <h2>{ar ? 'الداعمين' : 'Supporters'}</h2>
           <p>
             {ar
               ? 'الأسماء فقط، حسب الأسبوع والشهر وكل الوقت، من المنصتين.'

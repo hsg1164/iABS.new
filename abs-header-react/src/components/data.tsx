@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export type Lang = "ar" | "en";
-export type I18nKey = "hub" | "off" | "arch2";
+export type I18nKey = "hub" | "off" | "arch2" | "live" | "stats";
 
 const p = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -19,6 +19,6 @@ export const NAV: NavItem[] = [
 ];
 
 export const I18N: Record<Lang, Record<I18nKey, string>> = {
-  ar: { hub: "بيت iABS", off: "غير متصل حاليا", arch2: "٦٠ يوم" },
-  en: { hub: "iABS stream hub", off: "Offline", arch2: "Archive" },
+  ar: { hub: "بيت iABS", off: "غير متصل حاليا", arch2: "٦٠ يوم", live: "مباشر", stats: "الإحصائيات" },
+  en: { hub: "iABS stream hub", off: "Offline", arch2: "Archive", live: "LIVE", stats: "Stats" },
 };

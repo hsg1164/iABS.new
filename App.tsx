@@ -811,6 +811,8 @@ export default function App() {
                     <AbsHeader
                         lang={lang}
                         onToggleLang={() => setLang(p => p === 'en' ? 'ar' : 'en')}
+                        isLive={streamInfo.isLive}
+                        viewers={streamInfo.viewers}
                     />
                     <HomeHero
                         lang={lang}
