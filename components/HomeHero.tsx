@@ -21,7 +21,7 @@ interface HomeHeroProps {
   onArchive: () => void;
 }
 
-type NavKey = 'social' | 'stream' | 'support' | 'schedule' | 'archive';
+type NavKey = 'social' | 'stream' | 'support' | 'archive';
 
 interface NavItem {
   k: NavKey;
@@ -36,7 +36,6 @@ const NAV: NavItem[] = [
   { k: 'social', href: '#socials', ar: 'ساحة التواصل', en: 'Social Arena', descAr: 'جميع روابط المنصات والحسابات الرسمية.', descEn: 'All platform links and official accounts.' },
   { k: 'stream', href: '#live', ar: 'اللايف', en: 'Live', descAr: 'شاهد البث المباشر وتفاعل مع المجتمع.', descEn: 'Watch the live stream and join the community.' },
   { k: 'support', href: '#support', ar: 'بوابة الدعم', en: 'Support Center', descAr: 'PayPal وDokan وقاعة الأساطير ومستويات التنبيهات.', descEn: 'PayPal, Dokan, the legends hall and alert tiers.' },
-  { k: 'schedule', href: '#schedule', ar: 'مواعيد البث', en: 'Schedule', descAr: 'مواعيد البثوث والفعاليات القادمة.', descEn: 'Upcoming streams and events.' },
   { k: 'archive', href: '#archive60', ar: 'أرشيف الإنجازات', en: 'Legacy Archive', descAr: 'أرشيف الإيديتات والرسائل ومحطات الجوائز و60 يوماً.', descEn: 'Edits, messages, prize stations and 60 days of memories.' },
 ];
 
@@ -57,12 +56,6 @@ const NAV_ICONS: Record<NavKey, React.ReactNode> = {
   ),
   support: (
     <path d="M12 20s-7-4.5-9-9.2C1.8 7 4.2 4 7.3 4c1.9 0 3.5 1 4.7 2.8C13.2 5 14.8 4 16.7 4 19.8 4 22.2 7 21 10.8 19 15.5 12 20 12 20z" />
-  ),
-  schedule: (
-    <>
-      <rect x="3" y="5" width="18" height="16" rx="3" />
-      <path d="M3 10h18M8 3v4M16 3v4M12 14v3l2 1" />
-    </>
   ),
   archive: (
     <>

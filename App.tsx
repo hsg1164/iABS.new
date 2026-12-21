@@ -4,7 +4,6 @@ import { SocialLink, Language } from './types';
 import { supabase } from './supabaseClient';
 const SponsorsSection = lazy(() => import('./components/PublicWidgets').then(m => ({ default: m.SponsorsSection })));
 const ClipsSection = lazy(() => import('./components/PublicWidgets').then(m => ({ default: m.ClipsSection })));
-const ScheduleSection = lazy(() => import('./components/PublicWidgets').then(m => ({ default: m.ScheduleSection })));
 const FAQSection = lazy(() => import('./components/PublicWidgets').then(m => ({ default: m.FAQSection })));
 import { StreamPlayer } from './components/StreamPlayer';
 const SocialArena = lazy(() => import('./components/ArenaSections').then(m => ({ default: m.SocialArena })));
@@ -531,8 +530,6 @@ export default function App() {
 
     const [sponsors, setSponsors] = useState<any[]>([]);
     const [clipsList, setClipsList] = useState<any[]>([]);
-    const [schedule, setSchedule] = useState<any[]>([]);
-    const [isScheduleActive, setIsScheduleActive] = useState(true);
     const [faqs, setFaqs] = useState<any[]>([]);
     const [isFaqActive, setIsFaqActive] = useState(true);
 
@@ -543,12 +540,8 @@ export default function App() {
                     .then(({ data }) => setSponsors(data || [])),
                 supabase.from('highlight_clips').select('*').order('id', { ascending: false })
                     .then(({ data }) => setClipsList(data || [])),
-                supabase.from('schedule').select('*').order('id', { ascending: true })
-                    .then(({ data }) => setSchedule(data || [])),
                 supabase.from('faqs').select('*').order('id', { ascending: false })
                     .then(({ data }) => setFaqs(data || [])),
-                supabase.from('announcements').select('*').eq('id', 2).single()
-                    .then(({ data }) => setIsScheduleActive(!data || data.is_active === true || data.is_active === 'true')),
                 supabase.from('announcements').select('*').eq('id', 3).single()
                     .then(({ data }) => setIsFaqActive(!data || data.is_active === true || data.is_active === 'true')),
                 supabase.from('seo_settings').select('*').eq('id', 1).single().then(({ data: seo }) => {
@@ -1008,14 +1001,15 @@ export default function App() {
                             </Suspense>
                         </section>
 
-                        <div id="schedule" className="pt-4 scroll-mt-28">
-                            {(isScheduleActive || isFaqActive) && <Suspense fallback={<div className="min-h-[220px]" />}>
-                                <DeferredMount minHeight={220}>
-                                    {isScheduleActive && <Reveal><ScheduleSection schedule={schedule} /></Reveal>}
-                                    {isFaqActive && <Reveal><FAQSection faqs={faqs} /></Reveal>}
-                                </DeferredMount>
-                            </Suspense>}
-                        </div>
+                        {isFaqActive && (
+                            <div id="faq" className="pt-4 scroll-mt-28">
+                                <Suspense fallback={<div className="min-h-[220px]" />}>
+                                    <DeferredMount minHeight={220}>
+                                        <Reveal><FAQSection faqs={faqs} /></Reveal>
+                                    </DeferredMount>
+                                </Suspense>
+                            </div>
+                        )}
 
                         <section id="stats-area" className="pt-12 md:pt-16 scroll-mt-28">
                             <Reveal><Suspense fallback={<div className="w-full h-40 rounded-[26px] border border-white/10 bg-white/[0.02] animate-pulse" />}>

@@ -79,36 +79,6 @@ export const ClipsSection = ({ clips, className = '' }: { clips: any[], classNam
     );
 };
 
-export const ScheduleSection = ({ schedule }: { schedule: any[] }) => {
-    if (!schedule || schedule.length === 0) return null;
-    
-    return (
-        <div className="w-full max-w-6xl mx-auto mt-20 px-4">
-            <div className="flex items-center gap-4 mb-8">
-                <h2 className="text-3xl font-black text-white uppercase tracking-widest drop-shadow-lg">مواعيد البث 📅</h2>
-                <div className="flex-1 h-px bg-gradient-to-r from-[#FF2D2D]/50 to-transparent"></div>
-            </div>
-            <div className="bg-[#050505]/90 border border-white/10 rounded-[32px] p-6 overflow-hidden shadow-2xl">
-                <div className="flex flex-col gap-2">
-                    {schedule.map((day, index) => (
-                        <div key={day.id} className={`flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl ${index % 2 === 0 ? 'bg-white/5' : 'bg-transparent'} hover:bg-white/10 transition-colors border border-transparent hover:border-white/10`}>
-                            <div className="flex items-center gap-4 mb-2 sm:mb-0">
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF2D2D]/20 to-[#FF2D2D]/5 flex items-center justify-center border border-[#FF2D2D]/20 shrink-0">
-                                    <span className="font-black text-[#FF2D2D] text-sm">{day.day_name}</span>
-                                </div>
-                                <span className="text-lg font-bold text-white">{day.stream_plan || 'إجازة 💤'}</span>
-                            </div>
-                            <div className="bg-black/50 px-4 py-2 rounded-xl border border-white/5 shrink-0 self-start sm:self-auto">
-                                <span className="text-sm font-black text-[#FF2D2D] tracking-widest">{day.time || '--:--'}</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-};
-
 export const FAQSection = ({ faqs }: { faqs: any[] }) => {
     const [openId, setOpenId] = useState<number | null>(null);
 
