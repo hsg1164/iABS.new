@@ -1,13 +1,28 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Language } from '../types';
 import moderatorProfiles from './moderatorProfiles.json';
+import {
+  MOD_LIVE_TTL_MS,
+  avatarUrl,
+  bannerUrl,
+  dominantAccent,
+  fallbackAccent,
+  fetchLiveProfiles,
+  isLiveStale,
+  readColorCache,
+  readLiveCache,
+  writeColorCache,
+  writeLiveCache,
+  type ModLiveProfile,
+} from '../utils/moderators';
 import './ModeratorsSection.css';
 
 // ============================================================
-//  MODERATORS — قسم المشرفين (بيانات حية من X via FixTweet)
-//  20 مشرف: 1 قائد BOSS (inormalq) + 19 مشرف GRID
-//  الطبقات: بروكسي /api/kick → مباشر → fallback ثابت
-//  الكاش: localStorage 30 دقيقة + تحديث صامت كل 10 دقائق
+//  MODERATORS — قلعة iABS
+//  - Live data from X (fxtwitter via /api/moderators): avatar, banner, bio
+//    and followers refresh automatically.
+//  - Accent color per moderator = dominant color of avatar + banner.
+//  - Light images (200x200 avatars / 600x200 banners, lazy + async decode).
 // ============================================================
 
 interface RosterEntry {
@@ -16,7 +31,6 @@ interface RosterEntry {
   boss?: boolean;
 }
 
-// 20 moderators — Kick name + X handle (live data via FixTweet)
 // القائد أولاً دائماً: ROSTER[0] هو الـ BOSS
 const ROSTER: RosterEntry[] = [
   { kick: 'inormalq', x: 'inormalq', boss: true },
@@ -46,146 +60,299 @@ interface ModProfile {
   banner: string;
   bio: string;
   followers: number | null;
-  tweets: number | null;
   live: boolean;
 }
 
-const LocalImage: React.FC<{ src: string; alt?: string; className?: string; fallback: React.ReactNode }> = ({ src, alt = '', className, fallback }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
-  if (!src || failed) return <>{fallback}</>;
-  return <img className={className} src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
-};
-
 const compact = (n: number | null | undefined) => {
-  if (n == null || !Number.isFinite(n)) return '---';
+  if (n == null || !Number.isFinite(n)) return '—';
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return `${n}`;
 };
 
 // ---------- Icons ----------
-const XIconSmall: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || 'w-3.5 h-3.5'} viewBox="0 0 24 24" fill="currentColor">
+const XLogo: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
 
 const CrownIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || 'w-7 h-7'} viewBox="0 0 24 24" fill="none">
-    <path fill="#FFD76A" d="M2.5 8.5 6.5 12l5.5-7 5.5 7 4-3.5L20 18H4L2.5 8.5z" />
-    <rect x="4" y="18.6" width="16" height="2.2" rx="1.1" fill="#B45309" />
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M2.5 8.5 6.6 12 12 5l5.4 7 4.1-3.5L20 18.4H4L2.5 8.5z" />
+    <rect x="4" y="19.2" width="16" height="2" rx="1" />
   </svg>
 );
 
-const ShieldIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className || 'w-3 h-3'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+const GuardIcon: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2.8 4.5 5.7v5.8c0 4.4 3.1 8.2 7.5 9.7 4.4-1.5 7.5-5.3 7.5-9.7V5.7L12 2.8z" />
+    <path d="m9 12.2 2.1 2.1 4-4.2" />
   </svg>
 );
 
-// ---------- Section ----------
+// ---------- Lazy images (low quality + decode async = no freeze) ----------
+const AvatarImg: React.FC<{ src: string; alt: string; initial: string }> = ({ src, alt, initial }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (!src || failed) return <span className="mod-initial">{initial}</span>;
+  return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+};
+
+const BannerImg: React.FC<{ src: string }> = ({ src }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (!src || failed) return null;
+  return <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+};
+
+const BASE = moderatorProfiles as Record<string, ModProfile>;
+const EMPTY: ModProfile = { name: '', handle: '', avatar: '', banner: '', bio: '', followers: null, live: false };
+
 const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
-  const profiles = moderatorProfiles as Record<string, ModProfile>;
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<'def' | 'fol' | 'az'>('def');
+  const ar = lang !== 'en';
   const pageRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
+  const [live, setLive] = useState<Record<string, ModLiveProfile>>(() => readLiveCache()?.data || {});
+  const [colors, setColors] = useState<Record<string, string>>(() => readColorCache());
 
-  const t = {
-    mod: lang === 'ar' ? 'مشرف' : 'MOD',
-    boss: lang === 'ar' ? 'القائد' : 'BOSS',
-    followers: lang === 'ar' ? 'متابع' : 'Followers',
-    posts: lang === 'ar' ? 'منشور' : 'Posts',
-    follow: lang === 'ar' ? 'تابع' : 'Follow',
-  };
+  const t = ar
+    ? { lord: 'حاكم القلعة', guard: 'حارس القلعة', followers: 'متابع', follow: 'تابع', defaultBio: 'من حرس قلعة iABS الرسميين.', noBio: '—' }
+    : { lord: 'Castle Lord', guard: 'Castle Guard', followers: 'Followers', follow: 'Follow', defaultBio: 'One of the official iABS castle guards.', noBio: '—' };
 
+  const merged = useMemo(() => {
+    const out: Record<string, ModProfile> = {};
+    for (const r of ROSTER) {
+      const key = r.x.toLowerCase();
+      const base = BASE[key] || { ...EMPTY, name: r.kick, handle: r.x };
+      const l = live[key];
+      out[key] = l
+        ? {
+            ...base,
+            name: l.name || base.name,
+            handle: l.handle || base.handle,
+            avatar: l.avatar || base.avatar,
+            banner: l.banner || '',
+            bio: l.bio ?? base.bio,
+            followers: l.followers ?? base.followers,
+          }
+        : base;
+    }
+    return out;
+  }, [live]);
+
+  /* reveal on scroll */
   useEffect(() => {
     const node = pageRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') { setEntered(true); return; }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setEntered(true); observer.disconnect(); }
-    }, { threshold: 0.12 });
-    observer.observe(node);
-    return () => observer.disconnect();
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setEntered(true); obs.disconnect(); }
+    }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+    obs.observe(node);
+    return () => obs.disconnect();
   }, []);
 
+  /* live profiles: show cache instantly, then refresh silently every 5 minutes */
   useEffect(() => {
-    const updateParallax = () => {
-      const node = pageRef.current;
-      if (!node) return;
-      const rect = node.getBoundingClientRect();
-      const range = window.innerHeight + rect.height;
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / Math.max(1, range)));
-      const shift = (0.5 - progress) * 70;
-      const tilt = (0.5 - progress) * 0.8;
-      node.style.setProperty('--mods-parallax', `${shift.toFixed(2)}px`);
-      node.style.setProperty('--mods-tilt', `${tilt.toFixed(2)}deg`);
-      node.style.setProperty('--mods-glow', `${(0.35 + progress * 0.65).toFixed(2)}`);
+    let dead = false;
+    let ctrl: AbortController | null = null;
+    const refresh = async (force: boolean) => {
+      if (dead) return;
+      const cache = readLiveCache();
+      if (!force && !isLiveStale(cache)) return;
+      ctrl?.abort();
+      ctrl = new AbortController();
+      const data = await fetchLiveProfiles(ROSTER.map(r => r.x), ctrl.signal);
+      if (dead || ctrl.signal.aborted) return;
+      const keys = Object.keys(data);
+      if (!keys.length) return;
+      writeLiveCache({ ...(readLiveCache()?.data || {}), ...data });
+      setLive(prev => {
+        let changed = false;
+        const next = { ...prev };
+        for (const k of keys) {
+          const a = prev[k] || {};
+          const b = data[k];
+          if (a.name !== b.name || a.avatar !== b.avatar || a.banner !== b.banner || a.bio !== b.bio || a.followers !== b.followers) {
+            next[k] = b;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
     };
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => { frame = 0; updateParallax(); });
-    };
-    updateParallax();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    refresh(false);
+    const iv = window.setInterval(() => { if (document.visibilityState === 'visible') refresh(true); }, MOD_LIVE_TTL_MS);
+    const onVis = () => { if (document.visibilityState === 'visible') refresh(false); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('online', onVis);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
+      dead = true;
+      ctrl?.abort();
+      window.clearInterval(iv);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('online', onVis);
     };
   }, []);
 
-  // Fallback ذكي: بيانات Kick الثابتة إن غابت X
-  const get = (x: string): ModProfile => {
-    const p = profiles[x.toLowerCase()];
-    if (p) return p;
-    const r = ROSTER.find((m) => m.x.toLowerCase() === x.toLowerCase())!;
-    return {
-      name: r.kick,
-      handle: x,
-      avatar: '',
-      banner: '',
-      bio: '',
-      followers: null,
-      tweets: null,
-      live: false,
+  /* accent colors from avatar + banner (one at a time, idle, cached) */
+  useEffect(() => {
+    let dead = false;
+    const cache = readColorCache();
+    const tasks: Array<{ key: string; urls: string[] }> = [];
+    const seen = new Set<string>();
+    for (const r of ROSTER) {
+      const p = merged[r.x.toLowerCase()];
+      if (!p || (!p.avatar && !p.banner)) continue;
+      const key = `${avatarUrl(p.avatar)}|${bannerUrl(p.banner, 300)}`;
+      if (seen.has(key) || cache[key]) continue;
+      seen.add(key);
+      const urls: string[] = [];
+      if (p.avatar) urls.push(avatarUrl(p.avatar, '200x200'));
+      if (p.banner) urls.push(bannerUrl(p.banner, 300));
+      tasks.push({ key, urls });
+    }
+    if (!tasks.length) return;
+
+    const run = async () => {
+      for (const task of tasks) {
+        if (dead) return;
+        const color = await dominantAccent(task.urls);
+        if (dead) return;
+        if (color) {
+          cache[task.key] = color;
+          writeColorCache(cache);
+          setColors(prev => ({ ...prev, [task.key]: color }));
+        }
+        await new Promise<void>(res => {
+          const w = window as any;
+          if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(() => res(), { timeout: 700 });
+          else window.setTimeout(res, 90);
+        });
+      }
     };
-  };
+
+    const w = window as any;
+    let idle: number | undefined;
+    if (typeof w.requestIdleCallback === 'function') idle = w.requestIdleCallback(run, { timeout: 1600 });
+    else idle = window.setTimeout(run, 400);
+
+    return () => {
+      dead = true;
+      if (idle !== undefined) {
+        if (typeof w.cancelIdleCallback === 'function') w.cancelIdleCallback(idle);
+        else window.clearTimeout(idle);
+      }
+    };
+  }, [merged]);
 
   const boss = ROSTER[0];
-  const rest = ROSTER.slice(1).filter(m => {
-    const p = get(m.x);
-    const q = query.trim().toLowerCase();
-    return !q || `${p.name} ${p.handle} ${m.kick} ${p.bio}`.toLowerCase().includes(q);
-  }).sort((a, b) => {
-    if (sort === 'az') return get(a.x).name.localeCompare(get(b.x).name);
-    if (sort === 'fol') return (get(b.x).followers || 0) - (get(a.x).followers || 0);
-    return 0;
-  });
-  const bossP = get(boss.x);
+  const rest = ROSTER.slice(1);
+  const bossP = merged[boss.x.toLowerCase()] || { ...EMPTY, name: boss.kick, handle: boss.x };
 
-  const avatar = (p: ModProfile, m: RosterEntry, bossMode = false) => (
-    <div className={`mods-avatar${bossMode ? ' boss' : ''}`}>
-      <span>{m.kick.charAt(0).toUpperCase()}</span>
-      {p.avatar && <LocalImage src={p.avatar} alt={p.name} fallback={null} />}
-      {bossMode && <CrownIcon className="mods-crown" />}
-      {p.live && <i />}
-    </div>
-  );
+  const accentOf = (r: RosterEntry, p: ModProfile) => {
+    const key = `${avatarUrl(p.avatar)}|${bannerUrl(p.banner, 300)}`;
+    return colors[key] || fallbackAccent(r.x.toLowerCase());
+  };
+  const style = (r: RosterEntry, p: ModProfile, delay?: string) => {
+    const s: Record<string, string> = { '--ac': accentOf(r, p) };
+    if (delay !== undefined) s['--delay'] = delay;
+    return s as React.CSSProperties;
+  };
+  const xLink = (h: string) => `https://x.com/${h}`;
+
+  const bossAvatar = avatarUrl(bossP.avatar, '400x400');
+  const bossBanner = bannerUrl(bossP.banner, 1200);
 
   return (
-    <div ref={pageRef} className={`mods-page${entered ? ' is-visible' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <div ref={pageRef} className={`mods-page${entered ? ' is-visible' : ''}`} dir={ar ? 'rtl' : 'ltr'}>
       <div className="mods-wrap">
-        <header className="mods-heading"><span className="mods-number">04</span><div><b className="mods-tag">MOD SQUAD</b><h2>{lang === 'ar' ? 'نخبة الإشراف' : 'Moderator Squad'}</h2><p>{lang === 'ar' ? 'المشرفون وحساباتهم الرسمية.' : 'The moderators and their official accounts.'}</p></div><i /></header>
-        <section className="mods-feature">
-          <div className="mods-banner">{bossP.banner ? <LocalImage src={bossP.banner} alt="" fallback={<div className="mods-art" />} /> : <div className="mods-art" />}<a href={`https://x.com/${boss.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /></a></div>
-          <div className="mods-feature-body">{avatar(bossP, boss, true)}<div className="mods-main-info"><h3>{bossP.name}</h3><p dir="ltr"><span>@{bossP.handle}</span> · KICK: {boss.kick}</p><p className="mods-bio">{bossP.bio || (lang === 'ar' ? 'المشرف الرئيسي لمجتمع iABS.' : 'Lead moderator of the iABS community.')}</p><a className="mods-follow" href={`https://x.com/${boss.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /> {t.follow} @{boss.x}</a></div><div className="mods-stats"><b>{compact(bossP.followers)}<small>{t.followers}</small></b><b>{compact(bossP.tweets)}<small>{t.posts}</small></b></div></div>
+        <header className="mods-heading">
+          <span className="mods-number">04</span>
+          <div>
+            <b className="mods-tag">MOD SQUAD</b>
+            <h2>{ar ? 'نخبة الإشراف' : 'Moderator Squad'}</h2>
+            <p>{ar ? 'المشرفون وحساباتهم الرسمية.' : 'The moderators and their official accounts.'}</p>
+          </div>
+          <i />
+        </header>
+
+        <section className="mod-feature" style={style(boss, bossP, '0s')} aria-label={bossP.name}>
+          <div className="mod-feature-bg" aria-hidden="true">
+            <BannerImg src={bossBanner} />
+          </div>
+          <div className="mod-feature-shade" aria-hidden="true" />
+
+          <div className="mod-feature-top">
+            <span className="mod-feature-badge"><CrownIcon className="mod-ico" /> {t.lord}</span>
+            <a className="mod-x" href={xLink(boss.x)} target="_blank" rel="noopener noreferrer" aria-label={`@${boss.x} on X`}>
+              <XLogo />
+            </a>
+          </div>
+
+          <div className="mod-feature-side">
+            <div className="mod-avatar boss">
+              <span className="mod-avatar-ring" aria-hidden="true" />
+              <span className="mod-avatar-img">
+                <AvatarImg src={bossAvatar} alt={bossP.name} initial={bossP.name.charAt(0)} />
+              </span>
+              <i className={`dot${bossP.live ? ' on' : ''}`} />
+              <CrownIcon className="mod-crown" />
+            </div>
+            <span className="mod-fol mod-pill" dir="ltr">{compact(bossP.followers)} <small>{t.followers}</small></span>
+          </div>
+
+          <div className="mod-feature-body">
+            <h3>{bossP.name}</h3>
+            <p className="mod-handle" dir="ltr">@{bossP.handle}</p>
+            <a className="mod-follow big" href={xLink(boss.x)} target="_blank" rel="noopener noreferrer">
+              <XLogo /> {t.follow}
+            </a>
+            <p className="mod-feature-bio">{bossP.bio || t.defaultBio}</p>
+          </div>
         </section>
-        <div className="mods-tools"><label><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder={lang === 'ar' ? 'ابحث باسم المشرف أو اليوزر' : 'Search by moderator or username'} /></label><div className="mods-sort">{(['def','fol','az'] as const).map(k => <button key={k} className={sort === k ? 'active' : ''} onClick={() => setSort(k)}>{k === 'def' ? (lang === 'ar' ? 'الافتراضي' : 'Default') : k === 'fol' ? (lang === 'ar' ? 'الأكثر متابعة' : 'Most followed') : 'A–Z'}</button>)}</div><strong>{rest.length} {lang === 'ar' ? 'مشرف' : 'mods'}</strong></div>
-        <section className="mods-grid">{rest.map((m, i) => { const p = get(m.x); return <article className="mod-card" key={m.x} style={{'--delay': `${Math.min(i, 12) * 0.05}s`} as React.CSSProperties}><div className="mod-card-banner">{p.banner ? <LocalImage src={p.banner} alt="" fallback={<div className="mods-art" />} /> : <div className="mods-art" />}<span>{t.mod}</span><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /></a></div><div className="mod-card-body">{avatar(p, m)}<div className="mod-card-info"><h4>{p.name}</h4><p dir="ltr">@{p.handle}</p></div><p className="mod-card-bio">{p.bio || '—'}</p><div className="mod-card-foot"><b dir="ltr">{compact(p.followers)} <small>{t.followers}</small></b><a href={`https://x.com/${m.x}`} target="_blank" rel="noopener noreferrer"><XIconSmall /> {t.follow}</a></div></div></article>; })}</section>
+
+        <div className="mods-grid">
+          {rest.map((m, i) => {
+            const p = merged[m.x.toLowerCase()] || { ...EMPTY, name: m.kick, handle: m.x };
+            const av = avatarUrl(p.avatar, '200x200');
+            const bn = bannerUrl(p.banner, 600);
+            return (
+              <article key={m.x} className="mod-card" style={style(m, p, `${Math.min(i, 16) * 0.05}s`)}>
+                <div className="mod-card-bg" aria-hidden="true">
+                  <BannerImg src={bn} />
+                </div>
+                <div className="mod-card-top">
+                  <span className="mod-badge"><GuardIcon className="mod-ico" /> {t.guard}</span>
+                  <a className="mod-x" href={xLink(m.x)} target="_blank" rel="noopener noreferrer" aria-label={`@${m.x} on X`}>
+                    <XLogo />
+                  </a>
+                </div>
+                <div className="mod-card-main">
+                  <div className="mod-avatar">
+                    <span className="mod-avatar-ring" aria-hidden="true" />
+                    <span className="mod-avatar-img">
+                      <AvatarImg src={av} alt={p.name} initial={p.name.charAt(0) || m.kick.charAt(0)} />
+                    </span>
+                    <i className={`dot${p.live ? ' on' : ''}`} />
+                    <CrownIcon className="mod-crown" />
+                  </div>
+                  <div className="mod-id">
+                    <h4>{p.name}</h4>
+                    <p className="mod-handle" dir="ltr">@{p.handle}</p>
+                  </div>
+                </div>
+                <p className="mod-bio">{p.bio || t.noBio}</p>
+                <div className="mod-foot">
+                  <b className="mod-fol" dir="ltr">{compact(p.followers)} <small>{t.followers}</small></b>
+                  <a className="mod-follow" href={xLink(m.x)} target="_blank" rel="noopener noreferrer">
+                    <XLogo /> {t.follow}
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

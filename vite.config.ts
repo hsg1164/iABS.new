@@ -273,6 +273,56 @@ export default defineConfig(({ mode }) => {
               }
               return;
             }
+            if (req.url && req.url.startsWith('/api/moderators')) {
+              // ---- /api/moderators : بروفايلات المشرفين الحية من X (مرآة api/moderators.ts) ----
+              const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+              const DEFAULT_HANDLES = ['inormalq', '_iAli5', 'iAbo3tab', 'SHADDDOH', 'Shanzleezayh', 'rwubii', 'IIYZL1', 'Fotaamii', '4sshd', 'mohmd505_', 'jj4naa', 'Moh_HSG', 'awash70_', 'wjdann_38', 'sipdai', 'unnFamiliarr', '_A7MEDO_', 'iluxl3'];
+              const handles = (url.searchParams.get('handles') || DEFAULT_HANDLES.join(','))
+                .split(',').map((h) => h.trim().replace(/^@/, '')).filter(Boolean).slice(0, 40);
+              const profiles: Record<string, any> = {};
+              const queue = [...handles];
+              const fetchOne = async (handle: string) => {
+                const once = async () => {
+                  const ctrl = new AbortController();
+                  const timer = setTimeout(() => ctrl.abort(), 6000);
+                  try {
+                    const r = await fetch(`https://api.fxtwitter.com/${encodeURIComponent(handle)}`, {
+                      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
+                      signal: ctrl.signal,
+                    });
+                    if (!r.ok) return null;
+                    const j: any = await r.json();
+                    const u = j?.user;
+                    if (!u) return null;
+                    return {
+                      name: String(u.name ?? handle).trim() || handle,
+                      handle: String(u.screen_name ?? handle),
+                      avatar: String(u.avatar_url ?? '').trim(),
+                      banner: String(u.banner_url ?? '').trim(),
+                      bio: String(u.description ?? '').trim(),
+                      followers: typeof u.followers === 'number' && Number.isFinite(u.followers) ? Math.round(u.followers) : null,
+                    };
+                  } catch { return null; } finally { clearTimeout(timer); }
+                };
+                const first = await once();
+                if (first) return first;
+                await new Promise((r) => setTimeout(r, 500));
+                return once();
+              };
+              const worker = async () => {
+                while (queue.length) {
+                  const h = queue.shift()!;
+                  const p = await fetchOne(h);
+                  if (p) profiles[h.toLowerCase()] = p;
+                }
+              };
+              await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker));
+              res.setHeader('Content-Type', 'application/json');
+              res.setHeader('Access-Control-Allow-Origin', '*');
+              res.statusCode = 200;
+              res.end(JSON.stringify({ profiles, count: Object.keys(profiles).length, fetchedAt: new Date().toISOString() }));
+              return;
+            }
             if (req.url && req.url.startsWith('/api/kick')) {
               // Parse the URL
               const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
