@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { MODES, MODE_KEYS, fh, fx, prog, tier, xpl, type Legend, type ModeKey } from "./data";
 import { Avatar, Bar, CountUp, Crown, Hex, Icon, Medal, Ring, Wreath, cv, useInView, type IconName } from "./ui";
 import { fetchBotrixLeaderboard } from "../../utils/botrixApi";
-import "./styles.css";
 
 type LiveLegend = Legend & { name?: string; level?: number; watchtime?: number };
 const emptyRank = () => new Map<string, number>();
@@ -277,6 +276,7 @@ export default function App() {
 
   return (
     <>
+      <div className="lgx">
       <main className="wrap">
         <div ref={headRef} className={"sh " + rv(headSeen)}>
           <span className="num">05</span>
@@ -318,16 +318,19 @@ export default function App() {
         </div>
       </main>
 
+      <div className={"toast" + (toast.on ? " on" : "")}>{toast.msg}</div>
+      </div>
+
       {createPortal(
+        <div className="lgx">
         <div ref={ovRef} className={"ov" + (curData ? " on" : "")} role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
           <div className="md cut" style={curData ? cv({ "--tc": tier(curData.lv).c }) : undefined}>
             {curData && <ModalBody key={curData.n} d={curData} ranks={ranks} onStep={step} onClose={close} onCopy={(t) => copyText(t, "تم نسخ الاسم", toast.show)} />}
           </div>
+        </div>
         </div>,
         document.body
       )}
-
-      <div className={"toast" + (toast.on ? " on" : "")}>{toast.msg}</div>
     </>
   );
 }
