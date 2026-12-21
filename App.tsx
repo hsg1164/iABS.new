@@ -571,21 +571,32 @@ export default function App() {
     };
 
     useEffect(() => {
+        // كل فتح للموقع يُحسب زيارة جديدة — حتى لو دخل الزائر من قبل أو حدّث الصفحة.
         let isTracked = false;
+        const trackVisit = async () => {
+            // 1) الطريقة المفضلة: دالة RPC تزيد عدادي الزيارات بشكل ذري
+            const { data: rpcData, error: rpcError } = await supabase.rpc('increment_site_visits');
+            if (!rpcError) {
+                const total = Number(rpcData);
+                if (Number.isFinite(total) && total > 0) setVisitorCount(total);
+                return;
+            }
+            // 2) احتياطي إذا لم تُنشأ الدالة في قاعدة البيانات بعد
+            const { data: overall } = await supabase.from('site_stats').select('visits').eq('id', 1).single();
+            if (overall) {
+                const newVisits = Number(overall.visits || 0) + 1;
+                const { error } = await supabase.from('site_stats').update({ visits: newVisits }).eq('id', 1);
+                if (!error) setVisitorCount(newVisits);
+            }
+            const today = new Date().toISOString().split('T')[0];
+            const { data: todayStats } = await supabase.from('daily_views').select('*').eq('view_date', today).single();
+            if (todayStats) await supabase.from('daily_views').update({ views_count: Number(todayStats.views_count || 0) + 1 }).eq('id', todayStats.id);
+            else await supabase.from('daily_views').insert([{ view_date: today, views_count: 1 }]);
+        };
         const initData = async () => {
-            if (!sessionStorage.getItem('site_visited') && !isTracked) {
+            if (!isTracked) {
                 isTracked = true;
-                sessionStorage.setItem('site_visited', 'true');
-                const { data: overall } = await supabase.from('site_stats').select('visits').eq('id', 1).single();
-                if (overall) {
-                    const newVisits = overall.visits + 1;
-                    await supabase.from('site_stats').update({ visits: newVisits }).eq('id', 1);
-                    setVisitorCount(newVisits);
-                }
-                const today = new Date().toISOString().split('T')[0];
-                const { data: todayStats } = await supabase.from('daily_views').select('*').eq('view_date', today).single();
-                if (todayStats) await supabase.from('daily_views').update({ views_count: todayStats.views_count + 1 }).eq('id', todayStats.id);
-                else await supabase.from('daily_views').insert([{ view_date: today, views_count: 1 }]);
+                await trackVisit();
             }
         };
         fetchPublicData();
