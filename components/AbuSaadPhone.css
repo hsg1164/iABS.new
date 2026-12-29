@@ -1,0 +1,1399 @@
+@import './AbuSaadScreens.css';
+@import './AbuSaadScreensExtra.css';
+
+/* =========================================================================
+   Abu Saad Phone — interactive iPhone 18 Pro simulator
+   Scoped entirely under .asp-* (device shell) and .aspv-* (app screens)
+   ========================================================================= */
+
+.asp-wrap {
+    --asp-tz: 'Asia/Riyadh';
+    --asp-glass: rgba(255, 255, 255, .16);
+    --asp-glass-line: rgba(255, 255, 255, .22);
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    border-radius: 36px;
+    border: 1px solid rgba(255, 120, 140, .16);
+    background:
+        radial-gradient(90% 70% at 50% 0%, rgba(255, 45, 85, .26), transparent 58%),
+        radial-gradient(70% 60% at 92% 100%, rgba(255, 110, 70, .1), transparent 62%),
+        radial-gradient(70% 70% at 6% 92%, rgba(214, 20, 52, .24), transparent 64%),
+        linear-gradient(180deg, #23080f 0%, #100408 100%);
+    box-shadow: 0 46px 100px -46px rgba(255, 45, 85, .62), 0 30px 70px -44px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .09);
+    color: #f5f5f7;
+    padding: 10px;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'Tajawal', 'Cairo', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-align: right;
+}
+
+.asp-wrap *,
+.asp-wrap *::before,
+.asp-wrap *::after { box-sizing: border-box; }
+
+.asp-wrap button {
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.asp-ambient { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.asp-ambient i { position: absolute; border-radius: 50%; filter: blur(72px); opacity: .5; }
+.asp-ambient i:nth-child(1) { width: 420px; height: 420px; right: -120px; top: -140px; background: #ff2d55; opacity: .26; }
+.asp-ambient i:nth-child(2) { width: 380px; height: 380px; left: -140px; top: 38%; background: #c4122f; opacity: .22; }
+.asp-ambient i:nth-child(3) { width: 340px; height: 340px; left: 32%; bottom: -180px; background: #ff5a3c; opacity: .13; }
+
+.asp-layout {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ============================ side panels ============================ */
+.asp-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.asp-side-card {
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 22px;
+    padding: 16px;
+    backdrop-filter: blur(18px);
+}
+.asp-side-title { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+.asp-side-cardhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.asp-side-cardhead .asp-side-title { margin: 0; }
+.asp-side-cardhead > span { font-size: 10.5px; color: rgba(255, 255, 255, .45); font-weight: 700; }
+.asp-eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: rgba(255, 255, 255, .56); }
+.asp-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 0 0 rgba(48, 209, 88, .55); animation: aspPulse 2s ease-out infinite; display: inline-block; flex: none; }
+.asp-live-clock {
+    direction: ltr;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1.6px;
+    line-height: 1.05;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+}
+.asp-live-clock small { font-size: 16px; font-weight: 700; color: rgba(255, 255, 255, .45); letter-spacing: 0; }
+.asp-live-date { font-size: 12.5px; color: rgba(255, 255, 255, .62); font-weight: 600; margin-top: 2px; }
+.asp-live-state { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 11px; color: rgba(255, 255, 255, .45); }
+.asp-live-state b { color: #64d2ff; font-size: 12px; font-weight: 700; }
+
+.asp-cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.asp-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px;
+    min-height: 46px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .08);
+    color: rgba(255, 255, 255, .86);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .16s ease, background .2s ease, border-color .2s ease, color .2s ease;
+    text-align: right;
+    line-height: 1.25;
+}
+.asp-cta svg { flex: none; opacity: .85; }
+.asp-cta:hover { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .16); }
+.asp-cta:active { transform: scale(.96); }
+.asp-cta:disabled { opacity: .35; cursor: default; }
+.asp-cta.primary { background: linear-gradient(135deg, #0a84ff, #5e5ce6); border-color: transparent; color: #fff; }
+.asp-cta.is-on { background: rgba(10, 132, 255, .22); border-color: rgba(100, 210, 255, .45); color: #fff; }
+.asp-cta.torch.is-on { background: rgba(255, 214, 10, .18); border-color: rgba(255, 214, 10, .5); }
+
+.asp-hints ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.asp-hints li { position: relative; padding-right: 16px; font-size: 11.5px; line-height: 1.65; color: rgba(255, 255, 255, .58); }
+.asp-hints li::before { content: ''; position: absolute; right: 2px; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: #64d2ff; }
+.asp-hints li b { color: rgba(255, 255, 255, .92); font-weight: 700; }
+
+.asp-page-tabs { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.asp-page-tabs button {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, .035);
+    color: rgba(255, 255, 255, .72);
+    cursor: pointer;
+    text-align: right;
+    transition: background .2s, border-color .2s, color .2s, transform .16s;
+}
+.asp-page-tabs button em { font-style: normal; font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, .34); font-variant-numeric: tabular-nums; }
+.asp-page-tabs button span { font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asp-page-tabs button small { font-size: 9.5px; color: rgba(255, 255, 255, .38); font-weight: 600; }
+.asp-page-tabs button:hover { background: rgba(255, 255, 255, .08); }
+.asp-page-tabs button:active { transform: scale(.98); }
+.asp-page-tabs button.is-on { background: rgba(10, 132, 255, .2); border-color: rgba(100, 210, 255, .38); color: #fff; }
+.asp-page-tabs button.is-on em { color: #64d2ff; }
+
+.asp-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 4px; margin-top: 12px; }
+.asp-quick { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; padding: 4px 0; cursor: pointer; color: rgba(255, 255, 255, .7); min-width: 0; }
+.asp-quick-ic { width: 40px; height: 40px; border-radius: 12px; overflow: hidden; display: block; box-shadow: 0 4px 10px rgba(0, 0, 0, .35); transition: transform .18s ease, box-shadow .18s ease; }
+.asp-quick em { font-style: normal; font-size: 9.5px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asp-quick:hover .asp-quick-ic { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 16px rgba(0, 0, 0, .45); }
+.asp-quick:active .asp-quick-ic { transform: scale(.92); }
+.asp-quick.is-on .asp-quick-ic { box-shadow: 0 0 0 2px #64d2ff, 0 6px 14px rgba(10, 132, 255, .5); }
+.asp-quick.is-on em { color: #fff; }
+
+.asp-side-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 18px; background: rgba(255, 255, 255, .03); border: 1px dashed rgba(255, 255, 255, .12); color: rgba(255, 255, 255, .48); font-size: 11px; line-height: 1.7; }
+.asp-side-note svg { flex: none; margin-top: 3px; color: #ffd60a; }
+.asp-side-note p { margin: 0; }
+.asp-side-note b { color: rgba(255, 255, 255, .88); }
+
+/* ============================ phone stage ============================ */
+.asp-phone-area {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.asp-phone-area::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(86%, 620px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(10, 132, 255, .34) 0%, rgba(94, 92, 230, .14) 38%, rgba(48, 209, 88, .05) 56%, transparent 70%);
+    filter: blur(14px);
+    pointer-events: none;
+}
+.asp-phone-area::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3%;
+    width: min(58%, 430px);
+    height: 44px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(10, 132, 255, .4) 0%, rgba(94, 92, 230, .18) 44%, transparent 74%);
+    filter: blur(16px);
+    pointer-events: none;
+}
+.asp-phone-fit { position: relative; z-index: 1; flex: none; }
+/* Scaling uses CSS `zoom` (not transform: scale) on purpose: in iOS WebKit a
+   transformed ancestor makes `position: sticky; bottom: 0` tab bars (Photos,
+   etc.) stick ~ (1 - scale) * height above the bottom edge. `contain: layout`
+   keeps fixed-position sheets/viewers anchored to the device box. */
+.asp-device { position: absolute; left: 0; top: 0; flex: none; contain: layout; }
+
+.asp-frame {
+    position: absolute;
+    inset: 0;
+    border-radius: 62px;
+    padding: 12px;
+    background:
+        linear-gradient(148deg, #80858e 0%, #2e3036 11%, #111215 28%, #27292e 46%, #0b0c0e 64%, #383b41 82%, #6d727b 100%);
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, .9),
+        0 0 0 2px rgba(255, 255, 255, .06),
+        0 46px 90px -26px rgba(0, 0, 0, .92),
+        0 30px 64px -22px rgba(10, 132, 255, .42),
+        0 0 140px -36px rgba(94, 92, 230, .55),
+        inset 0 1px 1px rgba(255, 255, 255, .24);
+}
+.asp-frame::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px;
+    border-radius: 60.5px;
+    border: 1px solid rgba(255, 255, 255, .13);
+    background: linear-gradient(124deg, rgba(255, 255, 255, .16) 0%, transparent 20%, transparent 76%, rgba(255, 255, 255, .09) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+.asp-frame::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 54px;
+    background: #000;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .045), inset 0 2px 5px rgba(0, 0, 0, .9);
+}
+
+.asp-btn { position: absolute; background: linear-gradient(90deg, #5b5f67, #23252a 45%, #3b3e44); z-index: 0; box-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.asp-btn-action { left: -3.5px; top: 128px; width: 4px; height: 32px; border-radius: 3px 0 0 3px; }
+.asp-btn-volup { left: -3.5px; top: 186px; width: 4px; height: 64px; border-radius: 3px 0 0 3px; }
+.asp-btn-voldown { left: -3.5px; top: 264px; width: 4px; height: 64px; border-radius: 3px 0 0 3px; }
+.asp-btn-power { right: -3.5px; top: 208px; width: 4px; height: 100px; border-radius: 0 3px 3px 0; background: linear-gradient(-90deg, #5b5f67, #23252a 45%, #3b3e44); }
+.asp-btn-cam { right: -3px; top: 338px; width: 3.5px; height: 46px; border-radius: 0 3px 3px 0; background: linear-gradient(-90deg, #4a4d54, #191b1f 45%, #30333a); }
+.asp-btn-mm { right: 70px; top: 334px; width: 34px; height: 3.5px; border-radius: 3px; background: #1c1e22; box-shadow: none; z-index: 2; }
+
+.asp-screen {
+    position: absolute;
+    inset: 12px;
+    border-radius: 50px;
+    overflow: hidden;
+    overflow: clip;
+    background: #000;
+    z-index: 2;
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+    direction: rtl;
+    color: #fff;
+    font-family: inherit;
+    overscroll-behavior: contain;
+}
+.asp-screen * { overscroll-behavior: contain; }
+
+.asp-layer { position: absolute; inset: 0; }
+
+/* ============================ status bar / island ============================ */
+.asp-status {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    padding: 15px 26px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    z-index: 66;
+    color: #fff;
+    direction: ltr;
+    pointer-events: none;
+    transition: color .25s ease;
+}
+.asp-status::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -14px 0;
+    background: linear-gradient(rgba(0, 0, 0, .3), transparent);
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity .25s ease;
+}
+.asp-status.is-dark { color: #0b0b0d; }
+.asp-status.is-dark::before { background: linear-gradient(rgba(255, 255, 255, .55), transparent); }
+.asp-status.is-lockbar { padding: 22px 39.5px 0; align-items: flex-start; }
+.asp-status.is-lockbar::before { display: none; }
+.asp-status.is-lockbar .asp-status-time { display: none; }
+.asp-status.is-lockbar .asp-status-right { margin-left: auto; gap: 6px; }
+.asp-status.is-lockbar .asp-status-bat { gap: 3px; }
+.asp-status-time { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 15.5px; font-weight: 700; letter-spacing: .1px; line-height: 22px; min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+.asp-status-focus { display: inline-flex; align-items: center; opacity: .9; }
+.asp-status-5g { font-size: 11px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.asp-brightness-dim { position: absolute; inset: 0; z-index: 62; background: #000; pointer-events: none; transition: opacity .08s linear; }
+.asp-gesture-top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 45%;
+    height: 46px;
+    z-index: 64;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.asp-status-right { pointer-events: auto; display: flex; align-items: center; gap: 5px; background: none; border: none; color: inherit; cursor: pointer; padding: 2px 4px; margin: -2px -4px; border-radius: 10px; transition: opacity .2s, transform .16s; }
+.asp-wrap .asp-status-right, .asp-wrap .asp-homebar { touch-action: none; }
+.asp-status-right:hover { opacity: .8; }
+.asp-status-right:active { transform: scale(.94); }
+.asp-status-bat { display: inline-flex; align-items: center; gap: 3px; }
+.asp-status-bat em { font-style: normal; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.asp-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 124px;
+    height: 36px;
+    border-radius: 20px;
+    background: #000;
+    z-index: 67;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .055), 0 4px 10px rgba(0, 0, 0, .5);
+    pointer-events: none;
+}
+.asp-island i { position: absolute; right: 13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #33415f 0%, #141a2a 42%, #05070c 78%); box-shadow: inset 0 0 0 1px rgba(120, 150, 220, .28), 0 0 3px rgba(0, 0, 0, .9); }
+.asp-island.is-hidden { display: none; }
+
+.asp-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 68;
+    pointer-events: none;
+    background: linear-gradient(118deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 14%, transparent 30%, transparent 72%, rgba(255, 255, 255, .045) 100%);
+    mix-blend-mode: screen;
+}
+
+.asp-homebar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    z-index: 70;
+    border: none;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 0 8px;
+}
+.asp-homebar i { display: block; width: 138px; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .94); box-shadow: 0 1px 4px rgba(0, 0, 0, .4); transition: transform .2s ease, width .2s ease, background .2s; }
+.asp-homebar.is-lock { padding-bottom: 4px; }
+.asp-homebar.is-lock i { width: 140px; height: 5px; background: rgba(255, 255, 255, .98); }
+.asp-homebar:hover i { transform: scaleY(1.25); width: 146px; }
+.asp-homebar:active i { transform: scaleX(.9); }
+.asp-homebar:focus-visible { outline: none; }
+.asp-homebar:focus-visible i { outline: 2px solid #64d2ff; outline-offset: 4px; }
+
+/* ============================ HOME SCREEN ============================ */
+.asp-home {
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform-origin: 50% 50%;
+    transition: transform .56s cubic-bezier(.2, .86, .26, 1), opacity .3s ease, filter .45s ease;
+    background: #0a3a8f;
+}
+/* iOS-style depth: home sits slightly zoomed behind lock / app, then springs
+   back while the app shrinks into its icon. */
+.asp-home.is-locked { transform: scale(1.07); filter: brightness(.84) saturate(.94); }
+.asp-home.is-behind { transform: scale(1.055); filter: brightness(.72) saturate(.92); opacity: 1; pointer-events: none; }
+.asp-home.is-behind.is-leaving { transform: scale(1); filter: brightness(1) saturate(1); }
+.asp-home.is-dim { filter: brightness(.62) saturate(.9); }
+
+.asp-home-bg { position: absolute; inset: 0; overflow: hidden; background: #04123c; }
+.asp-home-wall { filter: saturate(1.06); transform: scale(1.02); }
+.asp-home-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(4, 14, 44, .22) 0%, rgba(4, 14, 44, .06) 45%, rgba(4, 14, 44, .32) 100%); pointer-events: none; }
+
+.asp-pages-view { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; z-index: 2; user-select: none; -webkit-user-select: none; cursor: grab; }
+.asp-pages-view:active { cursor: grabbing; }
+.asp-pages-track { display: flex; height: 100%; direction: ltr; will-change: transform; }
+.asp-page { direction: rtl; flex: none; width: 390px; height: 844px; padding: 58px 18px 176px; display: flex; flex-direction: column; overflow: hidden; }
+.asp-page-tag { display: flex; align-items: center; justify-content: space-between; height: 26px; margin: 0 4px 4px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .78); text-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.asp-page-tag em { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .18); backdrop-filter: blur(12px); }
+
+.asp-grid { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 10px; row-gap: 8px; align-content: start; }
+.asp-grid-home { grid-template-columns: repeat(4, 1fr); row-gap: 8px; }
+
+.asp-app {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: #fff;
+    min-width: 0;
+    height: 88px;
+    -webkit-tap-highlight-color: transparent;
+}
+.asp-app-icon { position: relative; display: block; width: 62px; height: 62px; transition: transform .2s cubic-bezier(.22, 1, .36, 1), filter .2s ease; filter: drop-shadow(0 6px 9px rgba(0, 10, 40, .34)); }
+.asp-app:hover .asp-app-icon { transform: translateY(-3px) scale(1.045); }
+.asp-app:active .asp-app-icon { transform: scale(.9); filter: drop-shadow(0 2px 5px rgba(0, 10, 40, .34)); }
+.asp-app:focus-visible { outline: none; }
+.asp-app:focus-visible .asp-app-icon { outline: 2px solid #fff; outline-offset: 3px; border-radius: 18px; }
+.asp-app-label { font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px rgba(0, 10, 40, .55); }
+
+.asp-app-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    z-index: 2;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ff3b30;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 0 0 1.5px rgba(255, 255, 255, .14);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+}
+
+.asp-icon-art { display: block; width: 100%; height: 100%; border-radius: 22.5%; overflow: hidden; background: #fff; }
+.asp-icon-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.asp-icon-art > svg { display: block; width: 100%; height: 100%; }
+
+/* ---- Batteries widget ---- */
+.asp-widget { border-radius: 24px; }
+.asp-bat-widget {
+    grid-column: span 2;
+    grid-row: span 2;
+    min-height: 0;
+    padding: 13px 12px 10px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .1) 55%, rgba(255, 255, 255, .16));
+    border: 1px solid rgba(255, 255, 255, .26);
+    box-shadow: 0 12px 28px rgba(0, 20, 70, .28), inset 0 1px 0 rgba(255, 255, 255, .35);
+    backdrop-filter: blur(26px) saturate(170%);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+}
+.asp-bat-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.asp-bat-title { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .94); }
+.asp-bat-glyph { display: inline-flex; width: 18px; height: 11px; border-radius: 3.5px; border: 1.4px solid rgba(255, 255, 255, .9); padding: 1.5px; position: relative; }
+.asp-bat-glyph b { display: block; width: 100%; height: 100%; border-radius: 1.5px; background: #30d158; }
+.asp-bat-glyph::after { content: ''; position: absolute; right: -4px; top: 50%; width: 2px; height: 5px; margin-top: -2.5px; border-radius: 0 2px 2px 0; background: rgba(255, 255, 255, .9); }
+.asp-bat-head em { font-style: normal; font-size: 11.5px; font-weight: 800; color: rgba(255, 255, 255, .92); font-variant-numeric: tabular-nums; }
+.asp-bat-rows { display: flex; flex-direction: column; gap: 4px; flex: 1; justify-content: center; }
+.asp-bat-row { display: flex; align-items: center; gap: 7px; height: 28px; direction: ltr; }
+.asp-bat-row svg { flex: none; }
+.asp-bat-emoji { display: none; }
+.asp-bat-row b { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; text-align: left; letter-spacing: -.1px; }
+.asp-bat-row em { font-style: normal; font-size: 10.5px; font-weight: 700; opacity: .82; font-variant-numeric: tabular-nums; flex: none; }
+.asp-bat-foot { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; color: rgba(255, 255, 255, .68); margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.asp-bat-foot span { font-variant-numeric: tabular-nums; direction: ltr; }
+.asp-bat-foot i { font-style: normal; font-weight: 600; }
+
+/* ---- dock ---- */
+.asp-dock {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 20px;
+    height: 94px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px;
+    border-radius: 38px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .13));
+    border: 1px solid rgba(255, 255, 255, .26);
+    box-shadow: 0 16px 34px rgba(0, 16, 60, .32), inset 0 1px 0 rgba(255, 255, 255, .4);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+}
+.asp-dock-app { appearance: none; background: none; border: none; padding: 0; cursor: pointer; width: 64px; height: 64px; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
+.asp-dock-app .asp-app-icon { width: 64px; height: 64px; }
+.asp-dock-app:hover .asp-app-icon { transform: translateY(-3px) scale(1.05); }
+.asp-dock-app:active .asp-app-icon { transform: scale(.9); }
+.asp-dock-app:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+.asp-page-dots { position: absolute; bottom: 162px; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 7px; height: 22px; direction: ltr; }
+.asp-page-dots button:not(.asp-page-arrow) { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, .42); cursor: pointer; transition: transform .34s cubic-bezier(.34, 1.56, .64, 1), background .24s ease, width .34s cubic-bezier(.34, 1.56, .64, 1); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.asp-page-dots button:not(.asp-page-arrow):hover { background: rgba(255, 255, 255, .72); }
+.asp-page-dots button:not(.asp-page-arrow).is-on { background: #fff; width: 19px; border-radius: 5px; }
+.asp-page-arrow { width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .14); color: #fff; font-size: 14px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(10px); transition: background .2s, opacity .2s, transform .15s; }
+.asp-page-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, .28); }
+.asp-page-arrow:active:not(:disabled) { transform: scale(.88); }
+.asp-page-arrow:disabled { opacity: .26; cursor: default; }
+
+.asp-searchpill {
+    position: absolute;
+    left: 50%;
+    bottom: 120px;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 33px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, .22);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+    box-shadow: 0 6px 16px rgba(0, 20, 60, .22);
+}
+.asp-searchpill:hover { background: rgba(255, 255, 255, .3); }
+.asp-searchpill:active { transform: translateX(-50%) scale(.94); }
+
+/* ============================ LOCK SCREEN ============================ */
+.asp-lock {
+    z-index: 20;
+    overflow: hidden;
+    color: #fff;
+    touch-action: none;
+    cursor: grab;
+    background: #04123c;
+}
+.asp-lock:active { cursor: grabbing; }
+.asp-lock.is-gone { transform: translate3d(0, -106%, 0) scale(1.03) !important; opacity: 0; pointer-events: none; transition: transform .56s cubic-bezier(.2, .86, .26, 1), opacity .42s ease .06s !important; }
+
+.asp-lock-bg { position: absolute; inset: 0; overflow: hidden; background: #04123c; }
+.asp-lock-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.asp-lock-grain {
+    position: absolute; inset: 0; z-index: 2; opacity: .05; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+}
+
+.asp-lock-content { position: absolute; inset: 0; z-index: 8; direction: ltr; }
+
+.asp-lock-carrier {
+    position: absolute;
+    left: 40px;
+    top: 21px;
+    font-size: 15px;
+    line-height: 18px;
+    font-weight: 600;
+    letter-spacing: -.1px;
+    color: #fff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .4);
+    user-select: none;
+}
+
+.asp-lock-date {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 64px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, .88);
+    text-shadow: 0 1px 12px rgba(2, 8, 30, .45);
+    user-select: none;
+}
+
+.asp-lock-clock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 94px;
+    text-align: center;
+    font-family: -apple-system, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 108px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -3px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    color: #fff;
+    text-shadow: 0 2px 2px rgba(0, 0, 20, .14), 0 10px 34px rgba(0, 4, 26, .38);
+    user-select: none;
+    pointer-events: none;
+}
+
+/* lock-screen widgets (dua on the right + Riyadh prayer times on the left) — live DOM glass tiles */
+.asp-lock-widgets {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 122px;
+    display: grid;
+    grid-template-columns: .96fr 1.54fr;
+    gap: 9px;
+    direction: rtl;
+    align-items: stretch;
+}
+.asp-lock-w {
+    position: relative;
+    height: 116px;
+    border-radius: 28px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .09) 52%, rgba(255, 255, 255, .15) 100%);
+    border: 1px solid rgba(255, 255, 255, .25);
+    box-shadow: 0 14px 34px rgba(0, 8, 38, .34), inset 0 1px 0 rgba(255, 255, 255, .34);
+    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    color: #fff;
+    text-shadow: 0 1px 6px rgba(0, 0, 24, .35);
+}
+.asp-lock-w::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .16), transparent 58%);
+    pointer-events: none;
+}
+.asp-lock-w-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 9px;
+    line-height: 1;
+}
+.asp-lock-prayer-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .82);
+    white-space: nowrap;
+}
+.asp-lock-prayer-title svg { flex: none; opacity: .92; }
+.asp-lock-prayer-city {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px 4px 6px;
+    border-radius: 999px;
+    font-size: 8.2px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .92);
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+    text-shadow: none;
+}
+.asp-lock-prayer-city i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #5ef08f;
+    box-shadow: 0 0 0 2px rgba(94, 240, 143, .24), 0 0 8px rgba(94, 240, 143, .8);
+    flex: none;
+}
+.asp-lock-prayer-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+}
+.asp-lock-prayer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 0 7px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    transition: background .2s ease, border-color .2s ease;
+}
+.asp-lock-prayer em {
+    font-style: normal;
+    font-size: 8.4px;
+    font-weight: 600;
+    line-height: 1;
+    color: rgba(255, 255, 255, .68);
+    white-space: nowrap;
+}
+.asp-lock-prayer b {
+    font-size: 11.4px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.15px;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    text-align: center;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .96);
+}
+.asp-lock-prayer.is-next {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, .1) 100%);
+    border-color: rgba(255, 255, 255, .28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 6px 14px -8px rgba(0, 8, 38, .5);
+}
+.asp-lock-prayer.is-next em { color: #fff; font-weight: 700; }
+.asp-lock-prayer.is-next b { color: #fff; text-shadow: 0 1px 8px rgba(0, 20, 60, .45); }
+.asp-lock-dua-card {
+    align-items: center;
+    justify-content: center;
+    padding: 10px 9px;
+    background:
+        radial-gradient(90% 80% at 50% 0%, rgba(140, 197, 255, .28), transparent 70%),
+        linear-gradient(160deg, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, .08) 55%, rgba(255, 255, 255, .14) 100%);
+}
+.asp-lock-dua {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 50px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 1px 4px rgba(0, 6, 22, .45));
+}
+.asp-lock-dua-card::before {
+    content: '';
+    position: absolute;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, .16), transparent 68%);
+    filter: blur(2px);
+    pointer-events: none;
+}
+
+/* missed call notification from شونق (game call — «دعوة قصر باور») */
+.asp-lock-missed {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 298px;
+    z-index: 3;
+    direction: rtl;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, .24);
+    background: linear-gradient(155deg, rgba(255, 255, 255, .22) 0%, rgba(255, 255, 255, .09) 52%, rgba(255, 255, 255, .14) 100%);
+    box-shadow: 0 14px 32px rgba(0, 8, 38, .34), inset 0 1px 0 rgba(255, 255, 255, .32);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    color: #fff;
+    text-align: right;
+    cursor: pointer;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+    animation: aspMissedIn .5s cubic-bezier(.2, .86, .26, 1) both;
+    transition: transform .18s ease, background .2s ease;
+}
+.asp-lock-missed:hover { background: linear-gradient(155deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .13) 52%, rgba(255, 255, 255, .18)); }
+.asp-lock-missed:active { transform: scale(.975); }
+.asp-lock-missed:focus-visible { outline: 2px solid #f5c76b; outline-offset: 3px; }
+.asp-lock-missed-av {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #ffe3a3, #f5c76b 36%, #c98622 74%, #6b3a10);
+    color: #2a1608;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.asp-lock-missed-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.asp-lock-missed-copy b { font-size: 13px; font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asp-lock-missed-copy b small { font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, .68); }
+.asp-lock-missed-copy em { font-style: normal; font-size: 10.2px; font-weight: 600; line-height: 1.45; color: rgba(255, 255, 255, .8); text-shadow: 0 1px 6px rgba(0, 0, 24, .35); }
+.asp-lock-missed-ic {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #4be372, #30d158 55%, #1b9e3d);
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgba(48, 209, 88, .8);
+}
+.asp-lock-missed-ic svg { width: 15px; height: 15px; }
+@keyframes aspMissedIn {
+    from { opacity: 0; transform: translateY(-14px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.asp-lock-bottom {
+    position: absolute;
+    left: 44px;
+    right: 44px;
+    top: 741px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    direction: ltr;
+}
+
+.asp-lock-round {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .24);
+    background: radial-gradient(120% 120% at 32% 16%, rgba(255, 255, 255, .28), rgba(255, 255, 255, .1) 56%, rgba(255, 255, 255, .06) 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 8px 22px rgba(0, 0, 18, .3), inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -8px 16px rgba(8, 18, 60, .22);
+    transition: transform .18s cubic-bezier(.22, 1, .36, 1), background .22s, color .22s, box-shadow .22s;
+}
+.asp-lock-round svg { display: block; filter: drop-shadow(0 1px 2px rgba(4, 10, 40, .35)); }
+.asp-lock-round:hover { background: radial-gradient(120% 120% at 32% 16%, rgba(255, 255, 255, .4), rgba(255, 255, 255, .18) 56%, rgba(255, 255, 255, .1) 100%); }
+.asp-lock-round:active { transform: scale(.9); }
+.asp-lock-round:focus-visible { outline: 2px solid #64d2ff; outline-offset: 3px; }
+.asp-lock-round.is-on { background: #fff; color: #111; border-color: #fff; box-shadow: 0 0 26px 4px rgba(255, 245, 200, .55); }
+
+.asp-lock-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 755px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    direction: rtl;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, .62);
+    text-shadow: 0 1px 6px rgba(0, 6, 24, .6);
+    pointer-events: none;
+    user-select: none;
+    animation: aspNudge 2.6s ease-in-out infinite;
+}
+.asp-lock-hint svg { width: 13px; height: 13px; opacity: .85; }
+
+.asp-lock.is-torch .asp-lock-wall { filter: brightness(1.06); }
+
+.asp-torch {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    background:
+        radial-gradient(70% 55% at 50% 104%, rgba(255, 252, 232, .82) 0%, rgba(255, 240, 180, .42) 34%, rgba(255, 230, 150, .1) 62%, transparent 80%),
+        radial-gradient(40% 30% at 50% 96%, rgba(255, 255, 255, .6), transparent 70%);
+    mix-blend-mode: screen;
+    animation: aspTorch 3.2s ease-in-out infinite;
+}
+
+/* ============================ APP LAYER ============================ */
+.asp-app-layer {
+    /* Spans the whole device box (screen is inset 12px inside the frame) so
+       `position: fixed; inset: 12px` sheets/viewers inside apps line up with
+       the screen exactly, while the screen's clip-path hides the overhang.
+       This outer box stays static (no transform / will-change): on iOS Safari
+       that keeps it clipped to the rounded screen with no bezel overflow. */
+    position: absolute;
+    inset: -12px;
+    z-index: 30;
+    background: transparent;
+    overflow: hidden;
+    contain: layout;
+    /* Clip the device-wide box down to the rounded screen (works with zoom on
+       iOS WebKit, unlike clip-path on .asp-screen which offsets fixed sheets). */
+    -webkit-clip-path: inset(12px round 50px);
+    clip-path: inset(12px round 50px);
+}
+/* The visible app window: iOS zoom open/close animates only this inner box,
+   scaling around the tapped icon centre (transform-origin set inline). */
+.asp-app-anim {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    overflow: hidden;
+    border-radius: 0;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+.asp-app-layer.is-opening { pointer-events: none; }
+.asp-app-layer.is-opening .asp-app-anim {
+    animation: aspAppIn 520ms cubic-bezier(.18, .89, .3, 1.06) both;
+    will-change: transform;
+}
+.asp-app-layer.is-closing { pointer-events: none; }
+.asp-app-layer.is-closing .asp-app-anim {
+    animation: aspAppOut 360ms cubic-bezier(.42, 0, .72, .2) both;
+    will-change: transform;
+}
+.asp-app-scroll { position: absolute; inset: 12px; width: auto; height: auto; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; -ms-overflow-style: none; user-select: none; -webkit-user-select: none; -webkit-overflow-scrolling: touch; }
+.asp-app-scroll input, .asp-app-scroll textarea { user-select: text; -webkit-user-select: text; }
+.asp-wrap input, .asp-wrap textarea, .asp-wrap select { touch-action: manipulation; }
+@media (pointer: coarse) {
+    /* 16px while focused stops iOS Safari from auto-zooming the scaled device */
+    .asp-screen input:focus,
+    .asp-screen textarea:focus,
+    .asp-screen select:focus { font-size: 16px !important; }
+}
+.asp-app-scroll.is-dragging * { pointer-events: none !important; }
+.asp-app-scroll::-webkit-scrollbar { display: none; }
+
+/* App window stays fully opaque (no ghosting of the home screen through it):
+   it grows out of the tapped icon as a solid rounded window, then closes
+   back into the same spot. */
+@keyframes aspAppIn {
+    0% { transform: translate3d(var(--asp-dx, 0px), var(--asp-dy, 0px), 0) scale(.16); border-radius: 110px; }
+    100% { transform: translate3d(0, 0, 0) scale(1); border-radius: 0; }
+}
+@keyframes aspAppOut {
+    0% { transform: translate3d(0, 0, 0) scale(1); border-radius: 0; }
+    100% { transform: translate3d(var(--asp-dx, 0px), var(--asp-dy, 0px), 0) scale(.16); border-radius: 110px; }
+}
+
+/* ============================ CONTROL CENTER ============================ */
+.asp-cc {
+    position: absolute;
+    inset: 0;
+    z-index: 52;
+    padding: 58px 16px 26px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: #fff;
+    background:
+        radial-gradient(110% 55% at 50% 0%, rgba(56, 132, 255, .24), transparent 58%),
+        radial-gradient(80% 45% at 85% 90%, rgba(16, 185, 129, .12), transparent 60%),
+        rgba(8, 12, 22, .68);
+    backdrop-filter: blur(46px) saturate(200%);
+    -webkit-backdrop-filter: blur(46px) saturate(200%);
+    animation: aspCCIn .42s cubic-bezier(.2, .86, .26, 1.02) both;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+.asp-cc::-webkit-scrollbar { display: none; }
+.asp-cc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 14px;
+}
+.asp-cc-head-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+.asp-cc-net-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .11);
+    border: 1px solid rgba(255, 255, 255, .12);
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .86);
+}
+.asp-cc-net-pill i { width: 6px; height: 6px; border-radius: 50%; display: block; box-shadow: 0 0 6px currentColor; }
+.asp-cc-head-actions { display: flex; align-items: center; gap: 7px; }
+.asp-cc-head-actions button {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .18s, transform .15s;
+}
+.asp-cc-head-actions button:hover { background: rgba(255, 255, 255, .24); }
+.asp-cc-head-actions button:active { transform: scale(.9); }
+
+.asp-cc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 74px; gap: 11px; }
+.asp-cc-mod {
+    position: relative;
+    border-radius: 26px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .21), rgba(255, 255, 255, .08));
+    border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 10px 24px rgba(0, 0, 0, .22);
+    color: #fff;
+    overflow: hidden;
+}
+.asp-cc-conn { grid-column: span 2; grid-row: span 2; padding: 12px 13px; display: flex; flex-direction: column; gap: 6px; }
+.asp-cc-conn-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .86); }
+.asp-cc-conn-title em { font-style: normal; font-size: 9.5px; font-weight: 700; opacity: .62; direction: ltr; letter-spacing: .04em; }
+.asp-cc-conn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; align-items: center; }
+.asp-cc-conn-grid button {
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 45px;
+    margin: auto;
+    transition: background .2s, transform .15s, box-shadow .2s;
+}
+.asp-cc-conn-grid button:active { transform: scale(.88); }
+.asp-cc-conn-grid button.is-on.green { background: #30d158; box-shadow: 0 4px 14px rgba(48, 209, 88, .42); }
+.asp-cc-conn-grid button.is-on.blue { background: #0a84ff; box-shadow: 0 4px 14px rgba(10, 132, 255, .42); }
+.asp-cc-conn-grid button.is-on.orange { background: #ff9f0a; box-shadow: 0 4px 14px rgba(255, 159, 10, .45); }
+.asp-cc-conn-links { font-size: 9.5px; font-weight: 600; color: rgba(255, 255, 255, .64); text-align: center; }
+
+.asp-cc-music { grid-column: span 2; grid-row: span 2; padding: 12px 13px; display: flex; flex-direction: column; gap: 7px; }
+.asp-cc-music-top { display: flex; align-items: center; justify-content: space-between; }
+.asp-cc-music-art { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; box-shadow: 0 6px 14px rgba(0, 0, 0, .32); flex: none; }
+.asp-cc-eq { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 14px; padding: 0 4px; opacity: .4; }
+.asp-cc-eq i { width: 2.5px; height: 4px; border-radius: 2px; background: #fff; display: block; }
+.asp-cc-eq.is-playing { opacity: .95; }
+.asp-cc-eq.is-playing i:nth-child(1) { animation: aspEq .7s ease-in-out infinite alternate; }
+.asp-cc-eq.is-playing i:nth-child(2) { animation: aspEq .5s ease-in-out .18s infinite alternate; }
+.asp-cc-eq.is-playing i:nth-child(3) { animation: aspEq .62s ease-in-out .08s infinite alternate; }
+@keyframes aspEq { from { height: 4px; } to { height: 14px; } }
+.asp-cc-music-info { display: flex; flex-direction: column; min-width: 0; }
+.asp-cc-music-info small { font-size: 9.5px; color: rgba(255, 255, 255, .58); font-weight: 600; }
+.asp-cc-music-info b { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asp-cc-music-info em { font-style: normal; font-size: 10px; color: rgba(255, 255, 255, .64); direction: ltr; text-align: right; }
+.asp-cc-music-ctrls { display: flex; align-items: center; justify-content: space-around; margin-top: auto; }
+.asp-cc-music-ctrls button { border: none; background: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: .9; transition: background .18s, transform .15s; }
+.asp-cc-music-ctrls button:hover { background: rgba(255, 255, 255, .15); }
+.asp-cc-music-ctrls button:active { transform: scale(.88); }
+.asp-cc-music-ctrls button.main { background: rgba(255, 255, 255, .94); color: #111; width: 34px; height: 34px; box-shadow: 0 4px 10px rgba(0, 0, 0, .25); }
+
+.asp-cc-slider { grid-row: span 2; cursor: ns-resize; touch-action: none; padding: 10px 0 11px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: transform .18s ease; }
+.asp-cc-slider.is-dragging { transform: scale(1.03); }
+.asp-cc-slider-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(235, 242, 255, .9)); transition: height .05s linear; }
+.asp-cc-slider-pct { position: relative; z-index: 1; font-size: 10px; font-weight: 800; color: rgba(255, 255, 255, .85); mix-blend-mode: difference; font-variant-numeric: tabular-nums; }
+.asp-cc-slider-ic { position: relative; z-index: 1; display: flex; justify-content: center; color: #1b2433; mix-blend-mode: difference; filter: invert(1); }
+
+.asp-cc-toggle { border: 1px solid rgba(255, 255, 255, .16); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; font-size: 10.5px; font-weight: 700; transition: background .2s, border-color .2s, transform .15s, box-shadow .2s; }
+.asp-cc-toggle:active { transform: scale(.93); }
+.asp-cc-toggle.is-on { background: linear-gradient(160deg, rgba(94, 92, 230, .88), rgba(94, 92, 230, .58)); border-color: rgba(165, 163, 255, .65); box-shadow: 0 6px 16px rgba(94, 92, 230, .35); }
+.asp-cc-toggle.is-on.red { background: linear-gradient(160deg, rgba(255, 69, 58, .9), rgba(255, 105, 97, .65)); border-color: rgba(255, 150, 140, .65); box-shadow: 0 6px 16px rgba(255, 69, 58, .35); }
+
+.asp-cc-mini { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 700; cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s; }
+.asp-cc-mini:active { transform: scale(.93); }
+.asp-cc-mini-emoji { font-size: 19px; line-height: 1; }
+.asp-cc-mini.is-on.yellow { background: linear-gradient(160deg, rgba(255, 214, 10, .92), rgba(255, 170, 0, .68)); color: #1a1500; border-color: rgba(255, 230, 120, .7); box-shadow: 0 6px 16px rgba(255, 214, 10, .35); }
+
+.asp-cc-focus { grid-column: span 2; padding: 8px 11px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.asp-cc-focus > div:first-child { display: flex; flex-direction: column; gap: 1px; }
+.asp-cc-focus small { font-size: 8.5px; line-height: 1.25; color: rgba(255, 255, 255, .58); font-weight: 600; }
+.asp-cc-focus b { font-size: 11px; line-height: 1.25; font-weight: 800; }
+.asp-cc-focus-pills { display: flex; gap: 7px; }
+.asp-cc-focus-pills button { width: 25px; height: 25px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .12); font-size: 12px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background .2s, transform .15s, box-shadow .2s; }
+.asp-cc-focus-pills button.is-on { background: rgba(94, 92, 230, .88); border-color: rgba(175, 173, 255, .75); box-shadow: 0 4px 12px rgba(94, 92, 230, .4); }
+.asp-cc-focus-pills button:active { transform: scale(.88); }
+
+.asp-cc-close { margin: 16px auto 0; display: block; padding: 9px 22px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .14); color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: background .2s, transform .15s; }
+.asp-cc-close:hover { background: rgba(255, 255, 255, .24); }
+.asp-cc-close:active { transform: scale(.96); }
+
+/* ============================ OFFLINE SCREEN ============================ */
+.asp-offline {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 72px 24px 40px;
+    background: linear-gradient(180deg, #0b101b 0%, #111827 100%);
+    color: #fff;
+    text-align: center;
+}
+.asp-offline-card {
+    width: 100%;
+    padding: 28px 20px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+.asp-offline-ic {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: rgba(255, 69, 58, .16);
+    color: #ff6961;
+    display: grid;
+    place-items: center;
+}
+.asp-offline-ic.is-air { background: rgba(255, 159, 10, .18); color: #ff9f0a; }
+.asp-offline-card h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.asp-offline-card p { margin: 0; font-size: 13px; line-height: 1.6; color: rgba(255, 255, 255, .68); }
+.asp-offline-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 6px; }
+.asp-offline-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .18s, transform .15s;
+}
+.asp-offline-btn:hover { background: rgba(255, 255, 255, .18); }
+.asp-offline-btn.primary { background: #0a84ff; border-color: transparent; }
+.asp-offline-btn.primary:hover { background: #2693ff; }
+.asp-offline-btn:active { transform: scale(.97); }
+
+@keyframes aspCCIn {
+    from { opacity: 0; transform: translateY(-18px) scale(1.04); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ============================ SEARCH OVERLAY ============================ */
+.asp-search {
+    position: absolute;
+    inset: 0;
+    z-index: 56;
+    display: flex;
+    flex-direction: column;
+    color: #fff;
+    background:
+        radial-gradient(80% 50% at 50% 0%, rgba(40, 110, 255, .3), transparent 65%),
+        rgba(8, 12, 22, .68);
+    backdrop-filter: blur(38px) saturate(170%);
+    -webkit-backdrop-filter: blur(38px) saturate(170%);
+    animation: aspSearchIn .4s cubic-bezier(.2, .86, .26, 1.02) both;
+}
+.asp-search-top { display: flex; align-items: center; gap: 10px; padding: 58px 16px 10px; flex: none; }
+.asp-search-bar { flex: 1; display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 12px; border-radius: 15px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .18); min-width: 0; }
+.asp-search-bar input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #fff; font-size: 15px; font-family: inherit; text-align: right; }
+.asp-search-bar input::placeholder { color: rgba(255, 255, 255, .5); }
+.asp-search-clear { width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .28); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.asp-search-cancel { background: none; border: none; color: #64d2ff; font-size: 14px; font-weight: 700; cursor: pointer; padding: 6px 2px; white-space: nowrap; }
+.asp-search-body { flex: 1; overflow-y: auto; padding: 12px 16px 30px; scrollbar-width: none; }
+.asp-search-body::-webkit-scrollbar { display: none; }
+.asp-search-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.asp-search-head b { font-size: 15px; font-weight: 800; }
+.asp-search-head span { font-size: 11px; color: rgba(255, 255, 255, .5); font-weight: 600; }
+.asp-search-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; }
+.asp-search-app { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; padding: 0; color: #fff; cursor: pointer; min-width: 0; }
+.asp-search-ic { width: 60px; height: 60px; display: block; border-radius: 16px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .35)); transition: transform .18s cubic-bezier(.22, 1, .36, 1); }
+.asp-search-app:hover .asp-search-ic { transform: translateY(-2px) scale(1.05); }
+.asp-search-app:active .asp-search-ic { transform: scale(.9); }
+.asp-search-app em { font-style: normal; font-size: 11.5px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asp-search-app small { font-size: 9px; color: rgba(255, 255, 255, .48); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asp-search-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 56px 16px; color: rgba(255, 255, 255, .8); }
+.asp-search-empty span { font-size: 34px; }
+.asp-search-empty b { font-size: 15px; }
+.asp-search-empty p { margin: 0; font-size: 12px; color: rgba(255, 255, 255, .5); line-height: 1.7; }
+
+@keyframes aspSearchIn {
+    from { opacity: 0; transform: translateY(24px) scale(.955); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ============================ under phone caption ============================ */
+.asp-under-phone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 9px; margin-top: 12px; font-size: 10.5px; color: rgba(255, 255, 255, .42); font-weight: 600; }
+.asp-under-phone span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .07); }
+.asp-under-phone span:first-child { color: #8fe3a2; }
+.asp-under-phone .asp-live-dot { width: 5px; height: 5px; }
+
+/* ============================ animations ============================ */
+@keyframes aspPulse {
+    0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, .55); }
+    70% { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); }
+}
+@keyframes aspOrbFloat {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-14px) scale(1.025); }
+}
+@keyframes aspNudge {
+    0%, 100% { transform: translateY(0); opacity: .7; }
+    50% { transform: translateY(-4px); opacity: 1; }
+}
+@keyframes aspTorch {
+    0%, 100% { opacity: .86; }
+    50% { opacity: 1; }
+}
+
+/* ============================ alarm ringing overlay ============================ */
+.asp-alarm-ring {
+    position: absolute; inset: 0; z-index: 120;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 88px 22px 46px;
+    background: radial-gradient(120% 70% at 50% 0%, rgba(255, 159, 10, .32) 0%, rgba(20, 12, 4, .92) 46%, #060607 100%);
+    backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+    color: #fff; text-align: center; direction: rtl;
+    animation: aspAlarmIn .32s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes aspAlarmIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.asp-alarm-ring-top { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.asp-alarm-ring-bell {
+    width: 58px; height: 58px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 159, 10, .18); color: #ff9f0a;
+    box-shadow: 0 0 0 1px rgba(255, 159, 10, .35), 0 0 34px rgba(255, 159, 10, .45);
+    animation: aspAlarmBell 1s ease-in-out infinite;
+}
+@keyframes aspAlarmBell {
+    0%, 100% { transform: rotate(0); }
+    15% { transform: rotate(-12deg); }
+    30% { transform: rotate(10deg); }
+    45% { transform: rotate(-8deg); }
+    60% { transform: rotate(6deg); }
+    75% { transform: rotate(-3deg); }
+}
+.asp-alarm-ring-top > small { margin-top: 10px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .68); letter-spacing: .04em; }
+.asp-alarm-ring-top > b { font-size: 68px; font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; }
+.asp-alarm-ring-top > em { font-style: normal; font-size: 19px; font-weight: 600; color: #ffd9a1; margin-top: 4px; }
+.asp-alarm-ring-now { margin-top: 18px; font-size: 12.5px; color: rgba(255, 255, 255, .45); }
+.asp-alarm-ring-actions { display: flex; flex-direction: column; gap: 12px; }
+.asp-alarm-btn {
+    width: 100%; border: 0; border-radius: 18px; padding: 14px 16px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-family: inherit; cursor: pointer; transition: transform .15s ease, filter .15s ease;
+}
+.asp-alarm-btn:active { transform: scale(.97); filter: brightness(1.1); }
+.asp-alarm-btn b { font-size: 17px; font-weight: 700; }
+.asp-alarm-btn small { font-size: 11px; opacity: .72; }
+.asp-alarm-btn.is-snooze { background: rgba(255, 255, 255, .14); color: #fff; }
+.asp-alarm-btn.is-stop { background: #ff453a; color: #fff; box-shadow: 0 10px 26px rgba(255, 69, 58, .32); }
+
+/* ============================ incoming WhatsApp notification ============================ */
+.asp-wanotif-stack {
+    position: absolute;
+    top: 52px;
+    left: 12px;
+    right: 12px;
+    z-index: 115;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+.asp-wanotif {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(22, 34, 30, .92), rgba(20, 22, 26, .9));
+    border: 1px solid rgba(37, 211, 102, .28);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .52), 0 0 24px rgba(37, 211, 102, .12), inset 0 1px 0 rgba(255, 255, 255, .14);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    color: #fff;
+    direction: rtl;
+    text-align: right;
+    cursor: pointer;
+    animation: aspNotifIn .46s cubic-bezier(.18, .89, .3, 1.06);
+}
+.asp-wanotif:active { transform: scale(.975); }
+@keyframes aspNotifIn {
+    from { opacity: 0; transform: translateY(-22px) scale(.92); }
+    to { opacity: 1; transform: none; }
+}
+.asp-wanotif-av {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex: none;
+}
+.asp-wanotif-av img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 1px solid rgba(255, 255, 255, .2);
+}
+.asp-wanotif-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #181a1e;
+}
+.asp-wanotif-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.asp-wanotif-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.asp-wanotif-top b { font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asp-wanotif-top span { font-size: 10.5px; color: rgba(255, 255, 255, .58); flex: none; }
+.asp-wanotif-body p {
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, .86);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.asp-wanotif-x {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, .12);
+    color: rgba(255, 255, 255, .75);
+    font-size: 15px;
+    line-height: 1;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.asp-wanotif-x:hover { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* ============================ responsive ============================ */
+@media (max-width: 620px) {
+    .asp-wrap {
+        padding: 4px;
+        border-radius: 26px;
+    }
+    .asp-shell.is-kb .asp-wrap {
+        padding: 2px;
+        border-radius: 18px;
+    }
+}
+@media (pointer: coarse) {
+    /* real touch devices: page arrows are redundant with swipe */
+    .asp-page-arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .asp-wrap *, .asp-wrap *::before, .asp-wrap *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .asp-lock-hint { animation: none; }
+    .asp-app-layer.is-opening { pointer-events: auto; }
+}

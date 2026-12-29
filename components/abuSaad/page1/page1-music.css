@@ -1,0 +1,119 @@
+/* =====================================================================
+   Apple Music
+   ===================================================================== */
+.ap1-mu { background: #fff; color: #1c1c1e; }
+.ap1-mu-cover { position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 10px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; color: #fff; text-align: right; font-size: 12px; }
+.ap1-mu-cover i { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 14px); }
+.ap1-mu-cover b { position: relative; z-index: 1; font-size: 1.05em; font-weight: 800; line-height: 1.25; letter-spacing: -.2px; }
+.ap1-mu-cover small { position: relative; z-index: 1; font-size: .68em; opacity: .82; margin-top: 2px; line-height: 1.35; }
+.ap1-mu-cover span { position: absolute; top: 6px; right: 8px; font-size: 6.5px; opacity: .55; letter-spacing: .02em; z-index: 1; }
+.ap1-mu-cover.big { border-radius: 22px; padding: 20px; font-size: 35px; }
+.ap1-mu-cover.big span { top: 16px; right: 20px; font-size: 10px; }
+.ap1-mu-cover.big small { font-size: .38em; margin-top: 6px; }
+.ap1-mu-hero { display: flex; gap: 12px; margin: 2px 16px 6px; padding: 12px; border-radius: 18px; background: linear-gradient(140deg, #241710, #3d2a1c); color: #fff; }
+.ap1-mu-heroart { width: 112px; height: 112px; flex: none; font-size: 13px; }
+.ap1-mu-herotxt { flex: 1; min-width: 0; }
+.ap1-mu-herotxt > small { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, .62); }
+.ap1-mu-herotxt > b { display: block; font-size: 19px; font-weight: 800; line-height: 1.25; margin: 2px 0 4px; }
+.ap1-mu-herotxt > p { font-size: 11px; color: rgba(255, 255, 255, .72); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ap1-mu-herotxt > div { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.ap1-mu-herotxt > div button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; }
+.ap1-mu-herotxt > div button:first-child { width: auto; height: 30px; padding: 0 14px; border-radius: 99px; background: #fa2d48; font-size: 12px; font-weight: 700; }
+.ap1-mu-sechead { display: flex; align-items: baseline; justify-content: space-between; padding: 13px 16px 7px; }
+.ap1-mu-sechead b { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+.ap1-mu-sechead span { font-size: 12px; color: #fa2d48; font-weight: 600; }
+.ap1-mu-songs, .ap1-mu-plrow, .ap1-mu-artists { display: flex; gap: 12px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
+.ap1-mu-songs::-webkit-scrollbar, .ap1-mu-plrow::-webkit-scrollbar, .ap1-mu-artists::-webkit-scrollbar { display: none; }
+.ap1-mu-songs { gap: 13px; }
+.ap1-mu-scard { flex: none; width: 140px; }
+.ap1-mu-scardart { position: relative; display: block; width: 140px; height: 140px; border-radius: 12px; overflow: hidden; margin-bottom: 6px; font-size: 13.5px; }
+.ap1-mu-scardart > span { position: absolute; bottom: 6px; left: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, .55); backdrop-filter: blur(8px); color: #fff; display: inline-flex; align-items: center; justify-content: center; z-index: 2; }
+.ap1-mu-scardtxt b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap1-mu-scardtxt small { display: block; font-size: 11px; color: #8e8e93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap1-mu-artists { gap: 14px; }
+.ap1-mu-artist { flex: none; width: 78px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ap1-mu-artist > span { width: 70px; height: 70px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .14); }
+.ap1-mu-artist > span b { font-size: 24px; font-weight: 800; }
+.ap1-mu-artist em { font-style: normal; font-size: 11.5px; font-weight: 600; text-align: center; white-space: nowrap; }
+.ap1-mu-artist small { font-size: 9.5px; color: #8e8e93; white-space: nowrap; }
+.ap1-mu-plcard { flex: none; width: 140px; text-align: right; }
+.ap1-mu-plcover { width: 140px; height: 140px; border-radius: 12px; overflow: hidden; margin-bottom: 6px; font-size: 14px; }
+.ap1-mu-plcard b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap1-mu-plcard small { display: block; font-size: 11px; color: #8e8e93; }
+.ap1-mu-plgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 0 16px 8px; }
+.ap1-mu-plgriditem { text-align: right; min-width: 0; }
+.ap1-mu-plgridcover { position: relative; width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; margin-bottom: 6px; font-size: 15px; }
+.ap1-mu-plgridcover > span { position: absolute; bottom: 7px; left: 7px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, .55); backdrop-filter: blur(8px); color: #fff; display: inline-flex; align-items: center; justify-content: center; z-index: 2; }
+.ap1-mu-plgriditem > b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap1-mu-plgriditem > small { display: block; font-size: 11px; color: #8e8e93; }
+.ap1-mu-rows { padding: 0 16px 8px; }
+.ap1-mu-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 0; text-align: right; border-bottom: .5px solid rgba(60, 60, 67, .12); }
+.ap1-mu-rowcover { width: 46px; height: 46px; border-radius: 8px; overflow: hidden; flex: none; font-size: 8.5px; }
+.ap1-mu-rowmain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ap1-mu-rowmain b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap1-mu-rowmain small { font-size: 10.5px; color: #8e8e93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap1-mu-row.is-on .ap1-mu-rowmain b { color: #fa2d48; }
+.ap1-mu-dur { font-size: 10.5px; color: #8e8e93; flex: none; }
+.ap1-mu-more { color: #8e8e93; flex: none; }
+.ap1-mu-radio { padding: 6px 16px 110px; }
+.ap1-mu-station { position: relative; padding: 14px; border-radius: 18px; color: #fff; margin-bottom: 12px; box-shadow: 0 8px 18px rgba(0, 0, 0, .18); }
+.ap1-mu-sttop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ap1-mu-sttop span { font-size: 11px; font-weight: 800; letter-spacing: .05em; opacity: .85; }
+.ap1-mu-station > b { display: block; font-size: 21px; font-weight: 800; }
+.ap1-mu-station > p { font-size: 11.5px; color: rgba(255, 255, 255, .82); line-height: 1.5; margin: 3px 0 10px; }
+.ap1-mu-stprog { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .25); overflow: hidden; margin-bottom: 8px; }
+.ap1-mu-stprog i { display: block; height: 100%; background: #fff; }
+.ap1-mu-station > button { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 99px; background: rgba(255, 255, 255, .2); color: #fff; font-size: 11.5px; font-weight: 700; backdrop-filter: blur(8px); }
+.ap1-mu-library { padding-bottom: 6px; }
+.ap1-mu-libgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 16px 10px; }
+.ap1-mu-libcard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; background: #f7f7f9; }
+.ap1-mu-libcard svg { color: #fa2d48; }
+.ap1-mu-libcard b { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.ap1-mu-libcard small { font-size: 9.5px; color: #8e8e93; }
+.ap1-mu-genres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 8px; }
+.ap1-mu-genres button { height: 82px; border-radius: 14px; color: #fff; display: flex; align-items: flex-end; justify-content: flex-start; padding: 10px; }
+.ap1-mu-genres b { font-size: 16px; font-weight: 800; }
+.ap1-mu-mini { position: sticky; bottom: 76px; z-index: 24; margin: 0 10px 8px; display: flex; align-items: center; gap: 8px; padding: 9px 10px 11px; border-radius: 16px; background: rgba(255, 255, 255, .95); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); box-shadow: 0 8px 26px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06); color: #1c1c1e; }
+.ap1-mu-minimain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: right; }
+.ap1-mu-minicover { width: 40px; height: 40px; flex: none; font-size: 8.5px; border-radius: 9px; overflow: hidden; }
+.ap1-mu-minimain > div:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ap1-mu-mini b { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.ap1-mu-mini small { font-size: 10px; color: #8e8e93; display: block; }
+.ap1-mu-mini > button { width: 30px; height: 28px; display: inline-flex; align-items: center; justify-content: center; color: #fa2d48; flex: none; }
+.ap1-mu-miniprog { position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2.5px; border-radius: 2px; background: rgba(60, 60, 67, .14); overflow: hidden; }
+.ap1-mu-miniprog i { display: block; height: 100%; background: #fa2d48; border-radius: 2px; }
+.ap1-mu-full { position: fixed; inset: 12px; z-index: 60; border-radius: 50px; overflow-y: auto; color: #fff; padding: 54px 24px 40px; display: flex; flex-direction: column; align-items: center; }
+.ap1-mu-fulltop { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.ap1-mu-fulltop > div { text-align: center; }
+.ap1-mu-fulltop small { display: block; font-size: 9.5px; font-weight: 600; color: rgba(255, 255, 255, .62); }
+.ap1-mu-fulltop b { font-size: 12.5px; font-weight: 700; }
+.ap1-mu-fulltop button { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.ap1-mu-fullart { width: 284px; height: 284px; margin: 24px 0 20px; border-radius: 22px; overflow: hidden; box-shadow: 0 26px 52px rgba(0, 0, 0, .5); flex: none; }
+.ap1-mu-fullart .ap1-mu-cover { width: 100%; height: 100%; }
+.ap1-mu-fullinfo { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.ap1-mu-fullinfo > div { flex: 1; min-width: 0; }
+.ap1-mu-fullinfo b { display: block; font-size: 21px; font-weight: 800; line-height: 1.25; }
+.ap1-mu-fullinfo small { display: block; font-size: 13px; color: rgba(255, 255, 255, .7); margin-top: 3px; }
+.ap1-mu-fullinfo button { color: #fff; opacity: .8; flex: none; }
+.ap1-mu-fullinfo button.is-on { color: #fa2d48; opacity: 1; }
+.ap1-mu-fullbar { width: 100%; }
+.ap1-mu-fulltrack { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .25); overflow: hidden; cursor: pointer; }
+.ap1-mu-fulltrack i { display: block; height: 100%; background: #fff; border-radius: 99px; }
+.ap1-mu-fulltimes { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .65); }
+.ap1-mu-fullctrls { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.ap1-mu-fullctrls > button { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, .88); flex: none; }
+.ap1-mu-fullctrls > button.is-on { color: #fa2d48; }
+.ap1-mu-fullctrls .ap1-mu-bigplay { width: 76px; height: 76px; border-radius: 50%; background: #fff; color: #111; }
+.ap1-mu-fullvol { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.ap1-mu-fullvol svg { opacity: .6; }
+.ap1-mu-fullvol i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .25); display: block; overflow: hidden; }
+.ap1-mu-fullvol em { display: block; height: 100%; background: #fff; border-radius: 3px; }
+.ap1-mu-fulltools { width: 100%; display: flex; justify-content: space-around; margin-top: 18px; }
+.ap1-mu-fulltools button { display: flex; flex-direction: column; align-items: center; gap: 4px; color: rgba(255, 255, 255, .72); }
+.ap1-mu-fulltools button.is-on { color: #fff; }
+.ap1-mu-fulltools span { font-size: 10px; font-weight: 600; }
+.ap1-mu-lyrics { width: 100%; margin-top: 20px; padding: 16px 18px; border-radius: 18px; background: rgba(0, 0, 0, .3); text-align: right; }
+.ap1-mu-lyrics small { display: block; font-size: 10.5px; color: rgba(255, 255, 255, .55); margin-bottom: 10px; }
+.ap1-mu-lyrics p { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .5); line-height: 1.6; margin-bottom: 8px; }
+.ap1-mu-lyrics p.is-now { color: #fff; font-size: 19px; font-weight: 800; }
+.ap1-mu-lyrics em { display: block; font-style: normal; font-size: 9.5px; color: rgba(255, 255, 255, .4); margin-top: 8px; }

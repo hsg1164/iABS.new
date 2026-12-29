@@ -1,0 +1,294 @@
+/* =========================================================================
+   VirtualKeyboard — iOS-style in-phone keyboard (scoped under .asp-vk)
+   Translucent dark glass panel, rounded keys, predictive bar and key popups.
+   Sits inside .asp-screen above apps/search but below status island & home bar.
+   ========================================================================= */
+
+.asp-vk {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 58;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 28px;
+    background:
+        linear-gradient(180deg, rgba(52, 54, 61, .97) 0%, rgba(27, 28, 33, .985) 100%);
+    border-top: .5px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 -14px 34px rgba(0, 0, 0, .4), inset 0 .5px 0 rgba(255, 255, 255, .08);
+    -webkit-backdrop-filter: blur(30px) saturate(170%);
+    backdrop-filter: blur(30px) saturate(170%);
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', 'Tajawal', 'Cairo', system-ui, sans-serif;
+    direction: ltr;
+    text-align: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------- predictive suggestions bar ------------------------- */
+.asp-vk-bar {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 42px;
+    padding: 0 4px 0 5px;
+}
+
+.asp-vk-suggest {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+}
+
+.asp-vk-cand {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: center;
+    height: 32px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: rgba(255, 255, 255, .92);
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 400;
+    line-height: 32px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .08s linear;
+}
+
+.asp-vk-cand + .asp-vk-cand::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: rgba(255, 255, 255, .14);
+}
+
+.asp-vk-cand.is-main { font-weight: 600; color: #fff; }
+.asp-vk-cand:active { background: rgba(255, 255, 255, .16); }
+
+.asp-vk-dismiss {
+    flex: none;
+    width: 34px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: rgba(255, 255, 255, .74);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .08s linear, color .08s linear;
+}
+
+.asp-vk-dismiss:active {
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+}
+
+.asp-vk-dismiss svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* --------------------------------- keys --------------------------------- */
+.asp-vk-rows {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 3px 0;
+}
+
+.asp-vk-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    height: 42px;
+}
+
+.asp-vk-key {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 2px;
+    border: 0;
+    outline: none;
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .27) 0%, rgba(255, 255, 255, .205) 100%);
+    color: #fff;
+    font-family: inherit;
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .58), inset 0 .5px 0 rgba(255, 255, 255, .16);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background .05s linear, box-shadow .05s linear;
+}
+
+.asp-vk-key:active,
+.asp-vk-key.is-down {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .46) 0%, rgba(255, 255, 255, .38) 100%);
+    box-shadow: 0 0 0 rgba(0, 0, 0, 0), inset 0 .5px 0 rgba(255, 255, 255, .22);
+}
+
+/* pressed-key preview bubble (iOS popup) */
+.asp-vk-key[data-key]::after {
+    content: attr(data-key);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 7px);
+    min-width: 40px;
+    height: 50px;
+    padding: 0 7px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #fcfcfe 0%, #e6e6eb 100%);
+    color: #111216;
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1;
+    box-shadow: 0 9px 22px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .9);
+    opacity: 0;
+    transform: translate(-50%, 5px) scale(.9);
+    transition: opacity .07s ease, transform .07s ease;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.asp-vk-key[data-key]:active::after,
+.asp-vk-key[data-key].is-down::after {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* special keys (darker translucent) */
+.asp-vk-key.is-special,
+.asp-vk-key.is-shift,
+.asp-vk-key.is-backspace,
+.asp-vk-key.is-lang {
+    flex: 0 0 42px;
+    padding-bottom: 0;
+    background: rgba(255, 255, 255, .105);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .46), inset 0 .5px 0 rgba(255, 255, 255, .08);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.asp-vk-key.is-special { flex-basis: 44px; }
+.asp-vk-key.is-backspace { flex-basis: 44px; }
+
+.asp-vk-key.is-special:active,
+.asp-vk-key.is-shift:active,
+.asp-vk-key.is-backspace:active,
+.asp-vk-key.is-lang:active {
+    background: rgba(255, 255, 255, .3);
+    box-shadow: none;
+}
+
+.asp-vk-key.is-shift.is-on {
+    background: linear-gradient(180deg, #fbfbfd 0%, #e5e5ea 100%);
+    color: #15161a;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .5), inset 0 .5px 0 rgba(255, 255, 255, .9);
+}
+
+.asp-vk-key.is-shift.is-on svg {
+    fill: currentColor;
+    stroke: currentColor;
+}
+
+.asp-vk-key.is-space {
+    flex: 4.6 1 0;
+    padding-bottom: 0;
+    background: rgba(255, 255, 255, .2);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .46), inset 0 .5px 0 rgba(255, 255, 255, .12);
+}
+
+.asp-vk-key.is-space:active { background: rgba(255, 255, 255, .42); }
+
+.asp-vk-key.is-return {
+    flex: 0 0 88px;
+    padding-bottom: 0;
+    background: linear-gradient(180deg, #2f97ff 0%, #0a84ff 100%);
+    font-size: 15.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .42), inset 0 .5px 0 rgba(255, 255, 255, .24);
+}
+
+.asp-vk-key.is-return:active {
+    background: linear-gradient(180deg, #5eb0ff 0%, #2b95ff 100%);
+    box-shadow: none;
+}
+
+.asp-vk-key svg {
+    width: 23px;
+    height: 23px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asp-vk-key.is-shift svg { width: 21px; height: 21px; stroke-width: 1.8; }
+.asp-vk-key.is-backspace svg { width: 25px; height: 25px; stroke-width: 1.7; }
+.asp-vk-key.is-lang svg { width: 23px; height: 23px; stroke-width: 1.7; }
+.asp-vk-key.is-return svg { width: 24px; height: 24px; }
+
+/* ============================ keyboard open state ============================ */
+/* The app layer stops right above the keyboard: flex chats (WhatsApp) and
+   fixed-position bottom bars inside apps both stay visible above the keys. */
+.asp-screen.is-vk .asp-app-layer {
+    bottom: var(--asp-vk-h, 272px);
+    -webkit-clip-path: inset(12px 12px 0 12px round 50px 50px 0 0);
+    clip-path: inset(12px 12px 0 12px round 50px 50px 0 0);
+}
+
+.asp-screen.is-vk .asp-app-scroll { bottom: 0; }
+
+.asp-screen.is-vk .asp-search { padding-bottom: var(--asp-vk-h, 272px); }
+
+@media (prefers-reduced-motion: reduce) {
+    .asp-vk-key,
+    .asp-vk-cand,
+    .asp-vk-dismiss,
+    .asp-vk-key[data-key]::after { transition: none; }
+}

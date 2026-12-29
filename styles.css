@@ -96,7 +96,11 @@ body {
 .reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); }
 
 @media (max-width: 767px) {
-  .reveal, .reveal.is-visible { opacity: 1; transform: none; transition: none; }
+  /* تسريع التمرير على الجوال بدون تغيير أي أنيميشن أو إيفكت */
+  #home section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 480px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

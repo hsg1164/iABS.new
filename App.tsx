@@ -11,12 +11,14 @@ const CommunityHQ = lazy(() => import('./components/ArenaSections').then(m => ({
 import type { ArenaStats } from './components/ArenaSections';
 import AbsHeader from './abs-header-react/src/components/Header';
 import HomeHero from './components/HomeHero';
+import AbuSaadLauncher from './components/AbuSaadLauncher';
 const SessionReport = lazy(() => import('./components/SessionReport'));
 
 // Heavy below-fold / on-demand chunks — split out of the first paint
 const StatsSection = lazy(() => import('./components/StatsSection').then(m => ({ default: m.StatsSection })));
 const ModeratorsSection = lazy(() => import('./components/ModeratorsSection'));
 const SupportSection = lazy(() => import('./components/SupportSection'));
+import AbuSaadPhonePage from './components/AbuSaadPhonePage';
 // الشات يجيب معه pusher-js (~70KB) — ينزّل فقط وقت البث المباشر
 const ChatWidget = lazy(() => import('./components/Chat').then(m => ({ default: m.ChatWidget })));
 
@@ -272,16 +274,17 @@ const SectionHeading: React.FC<{ no: string; title: string; sub?: string; en?: s
 );
 
 // --- تحميل مؤجل: ما ينزّل كود القسم إلا لما الزائر يقرب منه ---
-const DeferredMount: React.FC<{ children: React.ReactNode; rootMargin?: string; minHeight?: number }> = ({ children, rootMargin = '700px', minHeight = 220 }) => {
+const DeferredMount: React.FC<{ children: React.ReactNode; rootMargin?: string; minHeight?: number }> = ({ children, rootMargin, minHeight = 220 }) => {
     const ref = useRef<HTMLDivElement>(null);
     const [show, setShow] = useState(false);
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
         if (typeof IntersectionObserver === 'undefined') { setShow(true); return; }
+        const margin = rootMargin ?? (window.innerWidth < 768 ? '260px' : '700px');
         const obs = new IntersectionObserver(
             (entries) => { if (entries.some(e => e.isIntersecting)) { setShow(true); obs.disconnect(); } },
-            { rootMargin, threshold: 0 }
+            { rootMargin: margin, threshold: 0 }
         );
         obs.observe(el);
         return () => obs.disconnect();
@@ -506,6 +509,11 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
 
 export default function App() {
     const [lang, setLang] = useState<Language>('ar');
+    const [isPhonePage, setIsPhonePage] = useState<boolean>(() => {
+        if (typeof window === 'undefined') return false;
+        const p = window.location.pathname.replace(/\/+$/, '');
+        return p === '/phone' || window.location.hash === '#/phone';
+    });
     const [branding] = useState({ profileImage: DEFAULT_PROFILE_IMAGE, bannerImage: PC_BACKGROUND });
 
     const [socialStats, setSocialStats] = useState<Record<string, string>>({
@@ -780,6 +788,31 @@ export default function App() {
         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     }, [lang]);
 
+    useEffect(() => {
+        const syncRoute = () => {
+            const p = window.location.pathname.replace(/\/+$/, '');
+            setIsPhonePage(p === '/phone' || window.location.hash === '#/phone');
+        };
+        window.addEventListener('popstate', syncRoute);
+        window.addEventListener('hashchange', syncRoute);
+        return () => {
+            window.removeEventListener('popstate', syncRoute);
+            window.removeEventListener('hashchange', syncRoute);
+        };
+    }, []);
+
+    const openPhonePage = useCallback(() => {
+        try { window.history.pushState({}, '', '/phone'); } catch { window.location.hash = '#/phone'; }
+        setIsPhonePage(true);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    }, []);
+
+    const closePhonePage = useCallback(() => {
+        try { window.history.pushState({}, '', '/'); } catch { window.location.hash = ''; }
+        setIsPhonePage(false);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    }, []);
+
     // Recover scrolling after a modal is closed or after a Vite HMR refresh.
     // Some browsers keep the previous inline body lock when the modal component
     // is replaced during development, which makes the whole page appear frozen.
@@ -804,6 +837,15 @@ export default function App() {
             window.removeEventListener('focus', restoreScroll);
         };
     }, []);
+
+    if (isPhonePage) {
+        return (
+            <AbuSaadPhonePage
+                lang={lang}
+                onBack={closePhonePage}
+            />
+        );
+    }
 
     return (
         <div id="home" className={`grain relative min-h-screen w-full overflow-x-hidden ${lang === 'ar' ? 'font-arabic' : 'font-sans'}`}>
@@ -1020,6 +1062,11 @@ export default function App() {
                                 </DeferredMount>
                             </Suspense></Reveal>
                         </section>
+
+                        {/* ===== ABU SAAD'S IPHONE — SHOWCASE LAUNCHER ===== */}
+                        <Reveal>
+                            <AbuSaadLauncher lang={lang} onOpen={openPhonePage} />
+                        </Reveal>
 
                         {/* ===== FOOTER ===== */}
                         <footer className="mt-16 md:mt-24 rounded-[28px] border border-white/10 bg-black/85 overflow-hidden relative">

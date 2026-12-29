@@ -50,6 +50,266 @@ export default defineConfig(({ mode }) => {
         name: 'local-api-proxy',
         configureServer(server) {
           server.middlewares.use(async (req, res, next) => {
+            // ---- /api/pexels : بحث صور حقيقي لانهائي عبر Pexels API أو بديله ----
+            if (req.url && (req.url === '/api/pexels' || req.url.startsWith('/api/pexels?'))) {
+              if (req.method === 'OPTIONS') {
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+                res.statusCode = 204;
+                res.end();
+                return;
+              }
+              try {
+                const u = new URL(req.url, 'http://local');
+                const q = (u.searchParams.get('q') || 'nature architecture').trim().slice(0, 120);
+                const page = Math.max(1, Math.min(80, Number(u.searchParams.get('page') || 1) || 1));
+                const perPage = Math.max(6, Math.min(30, Number(u.searchParams.get('per_page') || 20) || 20));
+                const apiKey = env.PEXELS_API_KEY || env.VITE_PEXELS_API_KEY || '';
+                let photos: any[] = [];
+                let source = 'none';
+
+                if (apiKey.trim()) {
+                  try {
+                    const endpoint = q === 'curated'
+                      ? `https://api.pexels.com/v1/curated?page=${page}&per_page=${perPage}`
+                      : `https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&page=${page}&per_page=${perPage}`;
+                    const r = await fetch(endpoint, { headers: { Authorization: apiKey.trim() } });
+                    if (r.ok) {
+                      const j: any = await r.json();
+                      photos = (j.photos || []).map((p: any) => ({
+                        id: String(p.id),
+                        url: p.src?.medium || p.src?.large || p.src?.original,
+                        largeUrl: p.src?.large2x || p.src?.large || p.src?.original,
+                        title: p.alt || q,
+                        author: p.photographer || 'Pexels',
+                        w: p.width || 800,
+                        h: p.height || 1000,
+                      })).filter((p: any) => p.url);
+                      source = 'pexels';
+                    }
+                  } catch { /* fallback below */ }
+                }
+
+                if (!photos.length) {
+                  try {
+                    const offset = (page - 1) * perPage;
+                    const wmUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=${perPage}&gsroffset=${offset}&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=700&format=json`;
+                    const r = await fetch(wmUrl, { headers: { 'User-Agent': 'iABS-App/1.0' } });
+                    if (r.ok) {
+                      const j: any = await r.json();
+                      const pages = Object.values(j?.query?.pages || {}) as any[];
+                      photos = pages
+                        .map((pg: any) => {
+                          const ii = pg?.imageinfo?.[0];
+                          const thumb = ii?.thumburl || ii?.url;
+                          if (!thumb || !/image\/(jpeg|jpg|png|webp)/i.test(ii?.mime || '')) return null;
+                          return {
+                            id: String(pg.pageid),
+                            url: thumb,
+                            largeUrl: ii?.url || thumb,
+                            title: String(pg.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ').slice(0, 60),
+                            author: 'Pexels / Commons',
+                            w: ii?.thumbwidth || 700,
+                            h: ii?.thumbheight || 900,
+                          };
+                        })
+                        .filter(Boolean);
+                      if (photos.length) source = 'commons';
+                    }
+                  } catch { /* fallback below */ }
+                }
+
+                if (!photos.length) {
+                  try {
+                    const ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page=${page}&page_size=${perPage}`;
+                    const r = await fetch(ovUrl, { headers: { 'User-Agent': 'iABS-App/1.0' } });
+                    if (r.ok) {
+                      const j: any = await r.json();
+                      photos = (j.results || [])
+                        .map((p: any) => ({
+                          id: String(p.id),
+                          url: p.thumbnail || p.url,
+                          largeUrl: p.url || p.thumbnail,
+                          title: String(p.title || q).slice(0, 60),
+                          author: p.creator || 'Openverse',
+                          w: p.width || 800,
+                          h: p.height || 1000,
+                        }))
+                        .filter((p: any) => p.url);
+                      if (photos.length) source = 'openverse';
+                    }
+                  } catch { /* ignore */ }
+                }
+
+                res.setHeader('Content-Type', 'application/json');
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                res.statusCode = 200;
+                res.end(JSON.stringify({ photos, source }));
+              } catch (err: any) {
+                res.statusCode = 500;
+                res.end(JSON.stringify({ error: err?.message || 'Error', photos: [] }));
+              }
+              return;
+            }
+            // ---- /api/tts : تحويل النص إلى صوت سعودي رجالي طبيعي (ar-SA-HamedNeural) ----
+            if (req.url && (req.url === '/api/tts' || req.url.startsWith('/api/tts?'))) {
+              if (req.method === 'OPTIONS') {
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+                res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+                res.statusCode = 204;
+                res.end();
+                return;
+              }
+              if (req.method !== 'POST') {
+                res.statusCode = 405;
+                res.end(JSON.stringify({ error: 'Use POST' }));
+                return;
+              }
+              try {
+                const chunks: Buffer[] = [];
+                for await (const c of req) chunks.push(c as Buffer);
+                const parsed = JSON.parse(Buffer.concat(chunks).toString('utf-8') || '{}');
+                const text = String(parsed.text || '').trim().slice(0, 700);
+                if (!text) {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ error: 'text is required' }));
+                  return;
+                }
+                const isClaude = parsed.variant === 'claude';
+                const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
+                const g = globalThis as any;
+                let buf: Buffer | null = null;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                  try {
+                    if (attempt > 0 || !g.__iabsEdgeTts) {
+                      const t = new MsEdgeTTS();
+                      await t.setMetadata('ar-SA-HamedNeural', OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+                      g.__iabsEdgeTts = t;
+                    }
+                    const { audioStream } = g.__iabsEdgeTts.toStream(text, {
+                      rate: isClaude ? '+0%' : '+10%',
+                      pitch: isClaude ? '-3Hz' : '+0Hz',
+                    });
+                    const audioChunks: Buffer[] = [];
+                    for await (const c of audioStream) audioChunks.push(Buffer.from(c));
+                    const b = Buffer.concat(audioChunks);
+                    if (b.length > 200) { buf = b; break; }
+                    throw new Error('empty_audio');
+                  } catch (e) {
+                    g.__iabsEdgeTts = null;
+                    if (attempt === 1) throw e;
+                  }
+                }
+                res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                res.statusCode = 200;
+                res.end(buf);
+              } catch (err: any) {
+                res.statusCode = 502;
+                res.end(JSON.stringify({ error: err?.message || 'TTS failed' }));
+              }
+              return;
+            }
+            // ---- /api/nvidia : نفس سلوك سيرفر Vercel لكن محلياً (npm run dev) ----
+            if (req.url && (req.url === '/api/nvidia' || req.url.startsWith('/api/nvidia?'))) {
+              if (req.method === 'OPTIONS') {
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+                res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+                res.statusCode = 204;
+                res.end();
+                return;
+              }
+              if (req.method !== 'POST') {
+                res.statusCode = 405;
+                res.end(JSON.stringify({ error: 'Use POST' }));
+                return;
+              }
+              try {
+                const chunks: Buffer[] = [];
+                for await (const c of req) chunks.push(c as Buffer);
+                const parsed = JSON.parse(Buffer.concat(chunks).toString('utf-8') || '{}');
+                const messages = Array.isArray(parsed.messages) ? parsed.messages : [];
+                if (!messages.length) {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ error: 'messages array is required' }));
+                  return;
+                }
+
+                const nKeys: string[] = [];
+                for (const name of ['NVIDIA_API_KEY', 'NVIDIA_API_KEY_1', 'NVIDIA_API_KEY_2', 'NVIDIA_API_KEY_3']) {
+                  const v = env[name];
+                  if (v && v.trim() && !nKeys.includes(v.trim())) nKeys.push(v.trim());
+                }
+                if (env.NVIDIA_API_KEYS) {
+                  for (const k of String(env.NVIDIA_API_KEYS).split(',')) {
+                    const t = k.trim();
+                    if (t && !nKeys.includes(t)) nKeys.push(t);
+                  }
+                }
+                if (!nKeys.length) {
+                  res.statusCode = 500;
+                  res.end(JSON.stringify({ error: 'No NVIDIA_API_KEY in local .env' }));
+                  return;
+                }
+
+                const nModels: { id: string; noThink?: boolean; minTokens?: number }[] = [
+                  { id: 'qwen/qwen4-35b-a3b', noThink: true },
+                  { id: 'nvidia/nemotron-3.5-super-vl-120b-a12b', minTokens: 1200 },
+                ];
+                const temperature = Math.min(1.2, Math.max(0, Number(parsed.temperature ?? 0.7) || 0.7));
+                const maxTokens = Math.min(2000, Math.max(100, Number(parsed.maxTokens ?? 600) || 600));
+                const clean = messages
+                  .filter((m: any) => m && typeof m.content === 'string' && ['system', 'user', 'assistant'].includes(m.role))
+                  .slice(-20)
+                  .map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 6000) }));
+
+                let lastErr = '';
+                for (let k = 0; k < nKeys.length; k++) {
+                  for (const mCfg of nModels) {
+                    try {
+                      const controller = new AbortController();
+                      const t = setTimeout(() => controller.abort(), 20000);
+                      const body: Record<string, unknown> = {
+                        model: mCfg.id,
+                        messages: clean,
+                        max_tokens: mCfg.minTokens ? Math.max(maxTokens, mCfg.minTokens) : maxTokens,
+                        temperature,
+                      };
+                      if (mCfg.noThink) body.chat_template_kwargs = { enable_thinking: false };
+                      const r = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${nKeys[k]}` },
+                        body: JSON.stringify(body),
+                        signal: controller.signal,
+                      });
+                      clearTimeout(t);
+                      if (r.status === 401 || r.status === 403) { lastErr = `key${k + 1} unauthorized`; break; }
+                      if (!r.ok) { lastErr = `key${k + 1}/${mCfg.id} HTTP ${r.status}`; continue; }
+                      const j: any = await r.json();
+                      const reply = j?.choices?.[0]?.message?.content?.trim();
+                      if (reply) {
+                        res.setHeader('Content-Type', 'application/json');
+                        res.setHeader('Access-Control-Allow-Origin', '*');
+                        res.statusCode = 200;
+                        res.end(JSON.stringify({ reply, model: mCfg.id, provider: 'nvidia', keyIndex: k + 1 }));
+                        return;
+                      }
+                      lastErr = `key${k + 1}/${mCfg.id} empty reply`;
+                    } catch {
+                      lastErr = `key${k + 1}/${mCfg.id} fail`;
+                    }
+                  }
+                }
+                res.statusCode = 502;
+                res.end(JSON.stringify({ error: 'All NVIDIA keys/models failed', details: lastErr }));
+              } catch (err: any) {
+                res.statusCode = 500;
+                res.end(JSON.stringify({ error: err.message || 'Internal Server Error' }));
+              }
+              return;
+            }
             // ---- /api/groq : نفس سلوك سيرفر Vercel لكن محلياً (npm run dev) ----
             if (req.url && (req.url === '/api/groq' || req.url.startsWith('/api/groq?'))) {
               if (req.method === 'OPTIONS') {
@@ -78,7 +338,7 @@ export default defineConfig(({ mode }) => {
 
                 // المفاتيح من .env المحلي (نفس أسماء Vercel)
                 const keys: string[] = [];
-                for (const n of ['1', '2', '3', '4', '5']) {
+                for (const n of ['1', '2', '3', '4', '5', '6']) {
                   const k = env[`GROQ_API_KEY_${n}`];
                   if (k && k.trim()) keys.push(k.trim());
                 }
@@ -95,7 +355,9 @@ export default defineConfig(({ mode }) => {
                   return;
                 }
 
-                const models = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'allam-2-7b'];
+                const models = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b', 'allam-2-7b'];
+                const temperature = Math.min(1.3, Math.max(0, Number(parsed.temperature ?? 0.7) || 0.7));
+                const maxTokens = Math.min(2000, Math.max(100, Number(parsed.maxTokens ?? 1024) || 1024));
                 const clean = messages
                   .filter((m: any) => m && typeof m.content === 'string' && ['system', 'user', 'assistant'].includes(m.role))
                   .slice(-20)
@@ -110,11 +372,17 @@ export default defineConfig(({ mode }) => {
                       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${keys[k]}` },
-                        body: JSON.stringify({ model, messages: clean, max_tokens: 1024, temperature: 0.7 }),
+                        body: JSON.stringify({
+                          model,
+                          messages: clean,
+                          max_tokens: maxTokens,
+                          temperature,
+                          ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}),
+                        }),
                         signal: controller.signal,
                       });
                       clearTimeout(t);
-                      if (r.status === 401) { lastErr = `key${k + 1} unauthorized`; break; }
+                      if (r.status === 401 || r.status === 403) { lastErr = `key${k + 1} unauthorized`; break; }
                       if (!r.ok) { lastErr = `key${k + 1}/${model} HTTP ${r.status}`; continue; }
                       const j: any = await r.json();
                       const reply = j?.choices?.[0]?.message?.content?.trim();
@@ -133,6 +401,120 @@ export default defineConfig(({ mode }) => {
                 }
                 res.statusCode = 502;
                 res.end(JSON.stringify({ error: 'All GROQ keys/models failed', details: lastErr }));
+              } catch (err: any) {
+                res.statusCode = 500;
+                res.end(JSON.stringify({ error: err.message || 'Internal Server Error' }));
+              }
+              return;
+            }
+            // ---- /api/transcribe : تحويل الرسالة الصوتية إلى نص (Groq Whisper) ----
+            if (req.url && (req.url === '/api/transcribe' || req.url.startsWith('/api/transcribe?'))) {
+              if (req.method === 'OPTIONS') {
+                res.setHeader('Access-Control-Allow-Origin', '*');
+                res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+                res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+                res.statusCode = 204;
+                res.end();
+                return;
+              }
+              if (req.method !== 'POST') {
+                res.statusCode = 405;
+                res.end(JSON.stringify({ error: 'Use POST' }));
+                return;
+              }
+              try {
+                const contentType = String(req.headers['content-type'] || '');
+                if (!contentType.startsWith('multipart/form-data')) {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ error: 'multipart/form-data body is required' }));
+                  return;
+                }
+                const chunks: Buffer[] = [];
+                let size = 0;
+                for await (const c of req) {
+                  size += (c as Buffer).length;
+                  if (size > 20 * 1024 * 1024) {
+                    res.statusCode = 413;
+                    res.end(JSON.stringify({ error: 'Audio too large (max 20MB)' }));
+                    return;
+                  }
+                  chunks.push(c as Buffer);
+                }
+                const body = Buffer.concat(chunks);
+                const G: any = globalThis as any;
+                const incoming = await new G.Request('http://local/upload', {
+                  method: 'POST',
+                  headers: { 'content-type': contentType },
+                  body,
+                }).formData();
+                const file = incoming.get('file');
+                if (!file || typeof file === 'string') {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ error: 'file field is required' }));
+                  return;
+                }
+                const language = String(incoming.get('language') || '').trim().slice(0, 8);
+                const prompt = String(incoming.get('prompt') || '').slice(0, 240);
+                const fileName = String((file as any).name || 'voice.webm');
+
+                const keys: string[] = [];
+                for (const n of ['1', '2', '3', '4', '5', '6']) {
+                  const k = env[`GROQ_API_KEY_${n}`];
+                  if (k && k.trim()) keys.push(k.trim());
+                }
+                const combined = env.GROQ_API_KEYS;
+                if (combined) {
+                  for (const k of String(combined).split(',')) {
+                    const t = k.trim();
+                    if (t && !keys.includes(t)) keys.push(t);
+                  }
+                }
+                if (!keys.length) {
+                  res.statusCode = 500;
+                  res.end(JSON.stringify({ error: 'No GROQ keys in local .env' }));
+                  return;
+                }
+
+                const models = ['whisper-large-v3-turbo', 'whisper-large-v3'];
+                let lastErr = '';
+                for (let k = 0; k < keys.length; k++) {
+                  for (const model of models) {
+                    try {
+                      const form = new G.FormData();
+                      form.append('file', file, fileName);
+                      form.append('model', model);
+                      if (language && language !== 'auto') form.append('language', language);
+                      if (prompt) form.append('prompt', prompt);
+                      form.append('temperature', '0');
+                      form.append('response_format', 'json');
+                      const controller = new AbortController();
+                      const t = setTimeout(() => controller.abort(), 25000);
+                      const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+                        method: 'POST',
+                        headers: { Authorization: `Bearer ${keys[k]}` },
+                        body: form,
+                        signal: controller.signal,
+                      });
+                      clearTimeout(t);
+                      if (r.status === 401 || r.status === 403) { lastErr = `key${k + 1} unauthorized`; break; }
+                      if (!r.ok) { lastErr = `key${k + 1}/${model} HTTP ${r.status}`; continue; }
+                      const j: any = await r.json();
+                      const text = String(j?.text || '').trim();
+                      if (text) {
+                        res.setHeader('Content-Type', 'application/json');
+                        res.setHeader('Access-Control-Allow-Origin', '*');
+                        res.statusCode = 200;
+                        res.end(JSON.stringify({ text, model, keyIndex: k + 1 }));
+                        return;
+                      }
+                      lastErr = `key${k + 1}/${model} empty text`;
+                    } catch (err: any) {
+                      lastErr = `key${k + 1}/${model} fail`;
+                    }
+                  }
+                }
+                res.statusCode = 502;
+                res.end(JSON.stringify({ error: 'All GROQ keys/models failed for transcription', details: lastErr }));
               } catch (err: any) {
                 res.statusCode = 500;
                 res.end(JSON.stringify({ error: err.message || 'Internal Server Error' }));
@@ -342,7 +724,10 @@ export default defineConfig(({ mode }) => {
                 const response = await fetch(targetUrl, {
                   headers: {
                     'Accept': 'application/json',
+                    // UA مختصر فقط — الـ UA الكامل يفعّل حظر Kick الأمني (403)
                     'User-Agent': 'Mozilla/5.0',
+                    'Referer': 'https://kick.com/',
+                    'x-app-platform': 'web',
                   }
                 });
                 

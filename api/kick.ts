@@ -18,6 +18,8 @@ export default async function handler(request: Request) {
         'Accept': 'application/json',
         // UA مختصر فقط — الـ UA الكامل يفعّل حظر Kick الأمني (403)
         'User-Agent': 'Mozilla/5.0',
+        'Referer': 'https://kick.com/',
+        'x-app-platform': 'web',
       },
     });
 

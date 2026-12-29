@@ -22,16 +22,16 @@ export const config = {
 
 // الموديلات مرتبة من الأفضل للاحتياطي (تم فحصها والتأكد أنها تعمل في 2026)
 const MODELS = [
-  'openai/gpt-oss-20b',   // الأساسي — سريع + لهجة عربية ممتازة
-  'openai/gpt-oss-120b',  // الأذكى — احتياطي أول
-  'qwen/qwen3.8-27b',     // احتياطي ثاني
+  'openai/gpt-oss-120b',  // الأساسي — الأذكى في فهم السياق واللهجات
+  'qwen/qwen3.8-27b',     // احتياطي أول — سريع
+  'openai/gpt-oss-20b',   // احتياطي ثاني
   'allam-2-7b',           // موديل سعودي (SDAIA) — احتياطي أخير
 ];
 
 function getKeys(): string[] {
   const keys: string[] = [];
   // الطريقة 1: مفاتيح منفصلة
-  for (const n of ['1', '2', '3', '4', '5']) {
+  for (const n of ['1', '2', '3', '4', '5', '6']) {
     const k = process.env[`GROQ_API_KEY_${n}`];
     if (k && k.trim()) keys.push(k.trim());
   }
@@ -50,6 +50,8 @@ async function tryGroq(
   apiKey: string,
   model: string,
   messages: { role: string; content: string }[],
+  temperature = 0.7,
+  maxTokens = 1024,
 ): Promise<{ ok: true; reply: string } | { ok: false; status: number; error: string }> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000); // 25s timeout لكل محاولة
@@ -63,8 +65,9 @@ async function tryGroq(
       body: JSON.stringify({
         model,
         messages,
-        max_tokens: 1024,
-        temperature: 0.7,
+        max_tokens: maxTokens,
+        temperature,
+        ...(model.includes('gpt-oss') ? { reasoning_effort: 'low' } : {}),
       }),
       signal: controller.signal,
     });
@@ -135,12 +138,15 @@ export default async function handler(request: Request) {
     return Response.json({ error: 'No valid messages' }, { status: 400 });
   }
 
+  const temperature = Math.min(1.3, Math.max(0, Number(body?.temperature ?? 0.7) || 0.7));
+  const maxTokens = Math.min(2000, Math.max(100, Number(body?.maxTokens ?? 1024) || 1024));
+
   const attempts: string[] = [];
 
   // ===== Failover: مفتاح → مفتاح → مفتاح (بنفس اللحظة/الطلب) =====
   for (let k = 0; k < KEYS.length; k++) {
     for (const model of MODELS) {
-      const result = await tryGroq(KEYS[k], model, clean);
+      const result = await tryGroq(KEYS[k], model, clean, temperature, maxTokens);
       if (result.ok === true) {
         const reply = (result as { ok: true; reply: string }).reply;
         return Response.json(
@@ -151,8 +157,8 @@ export default async function handler(request: Request) {
       const failed = result as { ok: false; status: number; error: string };
       attempts.push(`key${k + 1}/${model} → ${failed.status} ${failed.error.slice(0, 100)}`);
       console.warn(`[groq] key${k + 1} model ${model} failed: ${failed.status}`);
-      // مفتاح خاطئ (401) لا فائدة من تجربة باقي موديلاته — انتقل للمفتاح التالي فوراً
-      if (failed.status === 401) break;
+      // مفتاح خاطئ (401/403) لا فائدة من تجربة باقي موديلاته — انتقل للمفتاح التالي فوراً
+      if (failed.status === 401 || failed.status === 403) break;
     }
   }
 

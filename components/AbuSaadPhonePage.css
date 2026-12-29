@@ -1,0 +1,347 @@
+/* =========================================================================
+   Abu Saad Phone Page — full-viewport shell around the interactive iPhone
+   Red (crimson) theme. Scoped under .asp-shell* so it never touches the rest
+   of the site. Header + background only; the phone frame lives in .asp-*.
+   ========================================================================= */
+
+html.asp-lock-scroll,
+html.asp-lock-scroll body {
+    height: 100%;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+.asp-shell {
+    --asp-vvh: 100dvh;
+    --asp-vvtop: 0px;
+    --asp-head-h: 58px;
+    --red: #ff2d55;
+    --red-deep: #c4122f;
+    --red-soft: rgba(255, 138, 158, .62);
+    position: fixed;
+    top: var(--asp-vvtop);
+    left: 0;
+    right: 0;
+    height: var(--asp-vvh);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    isolation: isolate;
+    color: #fff5f6;
+    background: #0b0204;
+    font-family: 'Tajawal', 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.asp-shell[dir='ltr'] {
+    font-family: 'Plus Jakarta Sans', 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.asp-shell *,
+.asp-shell *::before,
+.asp-shell *::after { box-sizing: border-box; }
+
+/* --------------------------------- background --------------------------------- */
+.asp-shell-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(85% 55% at 50% -8%, rgba(255, 45, 85, .5), transparent 62%),
+        radial-gradient(48% 42% at 100% 0%, rgba(255, 100, 70, .22), transparent 62%),
+        radial-gradient(72% 60% at 0% 100%, rgba(214, 20, 52, .46), transparent 66%),
+        radial-gradient(52% 48% at 100% 100%, rgba(140, 12, 40, .4), transparent 66%),
+        linear-gradient(180deg, #24070f 0%, #140409 48%, #080204 100%);
+}
+
+/* soft dotted texture + vignette for depth */
+.asp-shell-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 214, 220, .1) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(72% 62% at 50% 46%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(72% 62% at 50% 46%, #000 0%, transparent 78%);
+    opacity: .55;
+}
+
+.asp-shell-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .18) 0%, transparent 22%, transparent 72%, rgba(0, 0, 0, .5) 100%);
+}
+
+.asp-shell-bg i {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(96px);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+.asp-shell-bg i:nth-child(1) {
+    width: 520px; height: 520px; left: -190px; top: -240px;
+    background: rgba(255, 45, 85, .45);
+    animation: aspShellDrift 16s ease-in-out infinite alternate;
+}
+.asp-shell-bg i:nth-child(2) {
+    width: 460px; height: 460px; right: -200px; bottom: -220px;
+    background: rgba(214, 20, 52, .44);
+    animation: aspShellDrift 19s ease-in-out -6s infinite alternate-reverse;
+}
+.asp-shell-bg i:nth-child(3) {
+    width: 420px; height: 420px; left: 46%; top: 36%;
+    background: rgba(255, 80, 112, .24);
+    animation: aspShellDrift 22s ease-in-out -10s infinite alternate;
+}
+.asp-shell-bg i:nth-child(4) {
+    width: 300px; height: 300px; right: 8%; top: -120px;
+    background: rgba(255, 122, 77, .16);
+    animation: aspShellDrift 17s ease-in-out -3s infinite alternate-reverse;
+}
+
+@keyframes aspShellDrift {
+    0% { transform: translate3d(0, 0, 0) scale(1); opacity: .85; }
+    100% { transform: translate3d(28px, 24px, 0) scale(1.08); opacity: 1; }
+}
+
+/* --------------------------------- header --------------------------------- */
+.asp-shell-head {
+    position: relative;
+    z-index: 5;
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    height: var(--asp-head-h);
+    padding: 0 16px;
+    border-bottom: 1px solid rgba(255, 120, 140, .18);
+    background: linear-gradient(180deg, rgba(34, 8, 14, .72), rgba(17, 4, 7, .58));
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 18px 40px -28px rgba(255, 45, 85, .55), inset 0 -1px 0 rgba(255, 255, 255, .03);
+}
+
+.asp-shell-back {
+    grid-column: 1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 15px 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 130, 150, .26);
+    background: linear-gradient(180deg, rgba(255, 80, 110, .26), rgba(255, 60, 90, .1));
+    color: #ffe9ec;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 10px 24px -14px rgba(255, 45, 85, .7), inset 0 1px 0 rgba(255, 255, 255, .12);
+    transition: background .2s ease, border-color .2s ease, transform .16s ease, box-shadow .2s ease, color .2s ease;
+}
+
+.asp-shell-back svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asp-shell[dir='ltr'] .asp-shell-back svg { transform: scaleX(-1); }
+.asp-shell[dir='ltr'] .asp-shell-back { padding: 0 12px 0 15px; }
+
+.asp-shell-back:hover {
+    background: linear-gradient(180deg, rgba(255, 80, 110, .4), rgba(255, 60, 90, .18));
+    border-color: rgba(255, 150, 168, .45);
+    box-shadow: 0 12px 30px -12px rgba(255, 45, 85, .9), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+.asp-shell-back:active { transform: scale(.95); }
+
+.asp-shell-back:focus-visible {
+    outline: 2px solid #ff8fa3;
+    outline-offset: 2px;
+}
+
+.asp-shell-title {
+    grid-column: 2;
+    justify-self: center;
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 120, 140, .16);
+    background: rgba(255, 70, 100, .08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+    white-space: nowrap;
+    overflow: hidden;
+    line-height: 1;
+}
+
+.asp-shell-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #ff3355;
+    box-shadow: 0 0 0 3px rgba(255, 45, 85, .18), 0 0 12px rgba(255, 45, 85, .95);
+    animation: aspShellDot 2.4s ease-in-out infinite;
+}
+
+@keyframes aspShellDot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .55; }
+}
+
+.asp-shell-title b {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -.01em;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.asp-shell-title em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red-soft);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------------------------------- main ---------------------------------- */
+.asp-shell-main {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    padding: 18px 20px 20px;
+}
+
+.asp-shell-main > * {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.asp-shell-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    border-radius: 34px;
+    border: 1px solid rgba(255, 120, 140, .16);
+    background:
+        radial-gradient(110% 85% at 50% -5%, rgba(255, 45, 85, .2), transparent 58%),
+        linear-gradient(180deg, #1a060c 0%, #0b0306 100%);
+    box-shadow: 0 40px 90px -54px rgba(255, 45, 85, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+    overflow: hidden;
+}
+
+.asp-shell-loading i {
+    display: block;
+    width: min(240px, 62vw);
+    height: min(540px, 78%);
+    border-radius: 42px;
+    background: linear-gradient(180deg, rgba(255, 180, 192, .12), rgba(255, 150, 168, .03));
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 176, .12);
+    animation: aspShellPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes aspShellPulse {
+    0%, 100% { opacity: .55; }
+    50% { opacity: 1; }
+}
+
+/* --------------------------- soft keyboard open --------------------------- */
+.asp-shell.is-kb .asp-shell-head { display: none; }
+
+.asp-shell.is-kb .asp-shell-main {
+    padding: 4px 6px 6px;
+}
+
+.asp-shell.is-kb .asp-wrap {
+    border-radius: 22px;
+    padding: 4px;
+}
+
+/* --------------------------------- mobile --------------------------------- */
+@media (max-width: 720px) {
+    .asp-shell { --asp-head-h: 52px; }
+
+    .asp-shell-head {
+        gap: 6px;
+        padding: 0 10px;
+        padding-top: 2px;
+    }
+
+    .asp-shell-back {
+        height: 34px;
+        padding: 0 12px 0 10px;
+        font-size: 11.5px;
+    }
+
+    .asp-shell[dir='ltr'] .asp-shell-back { padding: 0 10px 0 12px; }
+
+    .asp-shell-title {
+        gap: 6px;
+        padding: 6px 11px;
+    }
+    .asp-shell-title b { font-size: 13px; }
+    .asp-shell-title em { display: none; }
+
+    .asp-shell-main { padding: 8px; }
+
+    .asp-shell-loading { border-radius: 28px; }
+}
+
+@media (max-width: 420px) {
+    .asp-shell-main { padding: 5px; }
+    .asp-shell-bg::before { opacity: .35; }
+}
+
+@media (max-width: 360px) {
+    .asp-shell-back span { display: none; }
+    .asp-shell-back { width: 36px; padding: 0; }
+    .asp-shell[dir='ltr'] .asp-shell-back { padding: 0; }
+    .asp-shell-title b { font-size: 12px; }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+    .asp-shell-head { display: none; }
+    .asp-shell-main { padding: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .asp-shell-loading i,
+    .asp-shell-bg i,
+    .asp-shell-dot { animation: none; }
+    .asp-shell-back { transition: none; }
+}
