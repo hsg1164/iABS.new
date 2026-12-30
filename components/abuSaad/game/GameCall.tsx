@@ -487,11 +487,6 @@ export default function GameCall({ mode, clock, onClose }: Props) {
             {/* ============================ INCOMING ============================ */}
             {state.stage === 'ringing' && mode === 'incoming' && (
                 <section className="agc-screen agc-incoming" aria-label="مكالمة واردة من شونق">
-                    <div className="agc-inc-top">
-                        <span className="agc-inc-tag"><i aria-hidden="true" />مكالمة واردة · قصر باور</span>
-                        <span className="agc-inc-net">STC · 5G</span>
-                    </div>
-
                     <div className="agc-inc-main">
                         <div className="agc-inc-avatar" aria-hidden="true">
                             <i className="agc-ping" /><i className="agc-ping agc-ping-2" />
@@ -499,25 +494,10 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                         </div>
                         <h2 className="agc-inc-name">شونق</h2>
                         <p className="agc-inc-alias">«أبو شايع» · <span dir="ltr">@SHoNgxBoNgYT</span></p>
-                        <span className="agc-inc-sub">مكالمة صوتية · جوال أبو سعد</span>
-                        <div className="agc-inc-wave" aria-hidden="true">
-                            {Array.from({ length: 20 }).map((_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.11}s` }} />)}
-                        </div>
-                        <p className="agc-inc-hint">شونق يبي يكلمك بموضوع مهم… عن تصوير في قصر باور 🏰</p>
+                        <p className="agc-inc-sub">مكالمة صوتية واردة</p>
                     </div>
 
                     {toast && <div className="agc-toast" role="status">{toast}</div>}
-
-                    <div className="agc-inc-aux">
-                        <button type="button" className="agc-aux-btn agc-remind" onClick={() => showToast('شونق ينتظر ردّك… لا تخليه يطول 🤙')}>
-                            <span className="agc-aux-circle"><ClockGlyph /></span>
-                            <em>تذكيري</em>
-                        </button>
-                        <button type="button" className="agc-aux-btn agc-message" onClick={() => showToast('شونق يبي يكلمك بصوت — ردّ عليه 📞')}>
-                            <span className="agc-aux-circle"><MessageGlyph /></span>
-                            <em>رسالة</em>
-                        </button>
-                    </div>
 
                     <div className="agc-inc-actions">
                         <button type="button" className="agc-round-btn is-decline agc-decline" onClick={declineCall}>
@@ -529,17 +509,12 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                             <span>ردّ</span>
                         </button>
                     </div>
-                    <p className="agc-inc-foot">💡 شونق هو نفسه «أبو شايع» — ناديه بهالاسم داخل المكالمة</p>
                 </section>
             )}
 
             {/* ============================ OUTGOING / CONNECTING ============================ */}
             {state.stage === 'ringing' && mode === 'outgoing' && (
                 <section className="agc-screen agc-connecting" aria-label="جاري الاتصال بشونق">
-                    <div className="agc-inc-top">
-                        <span className="agc-inc-tag"><i aria-hidden="true" />مكالمة صادرة · قصر باور</span>
-                        <span className="agc-inc-net">STC · 5G</span>
-                    </div>
                     <div className="agc-inc-main">
                         <div className="agc-inc-avatar" aria-hidden="true">
                             <i className="agc-ping" /><i className="agc-ping agc-ping-2" />
@@ -547,10 +522,7 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                         </div>
                         <h2 className="agc-inc-name">شونق</h2>
                         <p className="agc-inc-alias">«أبو شايع» · <span dir="ltr">@SHoNgxBoNgYT</span></p>
-                        <span className="agc-inc-sub agc-connecting-txt">جارٍ الاتصال…</span>
-                        <div className="agc-inc-wave" aria-hidden="true">
-                            {Array.from({ length: 20 }).map((_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.11}s` }} />)}
-                        </div>
+                        <p className="agc-inc-sub agc-connecting-txt">جارٍ الاتصال…</p>
                     </div>
                     <div className="agc-inc-actions agc-inc-actions-single">
                         <button type="button" className="agc-round-btn is-decline agc-cancel-outgoing" onClick={cancelOutgoing}>
@@ -564,45 +536,37 @@ export default function GameCall({ mode, clock, onClose }: Props) {
             {/* ============================ IN CALL ============================ */}
             {state.stage === 'inCall' && (
                 <section className="agc-screen agc-call" aria-label="المكالمة جارية مع شونق">
-                    {/* iOS 26 call header: timer + caller */}
+                    {/* iOS call header: caller + timer */}
                     <div className="agc-hero">
+                        <h2 className="agc-hero-name">شونق</h2>
                         <div className="agc-hero-timer">
-                            <i className="agc-live-dot" aria-hidden="true" />
                             <span>{formatClock(elapsed)}</span>
                         </div>
-                        <h2 className="agc-hero-name">شونق</h2>
-                        <p className="agc-hero-sub">«أبو شايع» · قصر باور 🏰</p>
                     </div>
 
-                    {/* compact glass HUD: score + mood */}
+                    {/* compact progress + mood */}
                     <div className="agc-hud">
-                        <span className="agc-pill agc-score-pill" role="status" aria-label={`نقاطك ${state.score} من ${MAX_SCORE}`}>
+                        <span className="agc-score-pill" dir="ltr" role="status" aria-label={`نقاطك ${state.score} من ${MAX_SCORE}`}>
                             <i className="agc-resdots" aria-hidden="true">
                                 {state.results.map((r, i) => (
                                     <i key={i} className={`agc-resdot is-${r}`} title={`${script.questions[i].title}: ${RESULT_LABELS[r]}`} />
                                 ))}
                             </i>
-                            <b>{arabicDigits(state.score)}</b><span>/{arabicDigits(MAX_SCORE)}</span>
+                            <b>{arabicDigits(state.score)}</b><span> من {arabicDigits(MAX_SCORE)}</span>
                         </span>
-                        <span className={`agc-pill agc-mood-pill is-level-${state.anger}`} aria-label={`مزاج شونق: ${angerLabel(state.anger)}`}>
-                            <span className="agc-mood-label">مزاج شونق</span>
+                        <span className={`agc-mood-pill is-level-${state.anger}`} aria-label={`مزاج شونق: ${angerLabel(state.anger)}`}>
                             <b>{angerLabel(state.anger)}</b>
-                            <i className="agc-anger-bars" aria-hidden="true">
-                                {[0, 1, 2, 3, 4].map(i => <i key={i} className={i < state.anger ? 'is-on' : ''} />)}
-                            </i>
                         </span>
                     </div>
 
                     <div className="agc-mid" ref={midRef}>
                         <div className="agc-mid-in">
-                            {/* caption — glass card like iOS 26 "Hold This Call?" */}
+                            {/* caption — clean translucent card */}
                             <div className={`agc-caption spk-${displaySpeaker}${lineLive ? ' is-live' : ''}${waitingChoice ? ' is-waiting' : ''}`}>
                                 <div className="agc-caption-head">
                                     <span className="agc-spk">
                                         <span className={`agc-who-dot${lineLive && displaySpeaker === 'shong' ? ' is-talking' : ''}`} aria-hidden="true">ش</span>
-                                        <Wave live={lineLive} />
                                         {SPEAKER_LABEL[displaySpeaker]}
-                                        {lineLive ? ' يتكلم…' : ''}
                                     </span>
                                     <span className="agc-caption-tools">
                                         <span className={`agc-audio-chip mode-${audioMode}`}>{MODE_LABEL[audioMode]}</span>
@@ -611,12 +575,6 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                                 <div className="agc-caption-body" key={lastLine?.seq ?? 0}>
                                     <p className="agc-caption-text" aria-live="polite">{displayText || '…'}</p>
                                 </div>
-                                {!waitingChoice && (
-                                    <div className="agc-caption-foot">
-                                        <span className="agc-turn-quiet">«تخطي» أو مسافة (Space) لتسريع الكلام</span>
-                                        {currentId && <span className="agc-caption-dots" aria-hidden="true"><i /><i /><i /></span>}
-                                    </div>
-                                )}
                             </div>
 
                             {waitingChoice && state.choices.length > 0 && (
@@ -627,11 +585,6 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                                             {state.step === 'recovery' && 'شونق زعل… وش تسوي الحين؟'}
                                             {state.step === 'lastChance' && 'آخر فرصة!'}
                                         </h3>
-                                        <span>
-                                            {state.step === 'options' && 'اختر ردك — الترتيب يتغيّر كل مرة'}
-                                            {state.step === 'recovery' && 'تهدئة بدون نقطة · عناد = حظر'}
-                                            {state.step === 'lastChance' && 'اختر كلمتك الأخيرة'}
-                                        </span>
                                     </div>
 
                                     <div className="agc-choice-list">
@@ -657,9 +610,6 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                                                         )}
                                                         <span className="agc-choice-text">{c.text}</span>
                                                     </span>
-                                                    <span className="agc-choice-arrow" aria-hidden="true">
-                                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 6 8.5 12l6 6" /></svg>
-                                                    </span>
                                                 </button>
                                             );
                                         })}
@@ -669,14 +619,9 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                         </div>
                     </div>
 
-                    {/* iOS 26 "Hold This Call?"-style warning card */}
                     {state.warned && (
                         <div className="agc-hold-banner" role="note">
-                            <div className="agc-hold-copy">
-                                <b>⚠️ آخر تحذير من شونق</b>
-                                <span>أي خطأ ثاني في موقف أساسي يعني إنهاء المكالمة والحظر فورًا.</span>
-                            </div>
-                            <span className="agc-hold-chip">حظر</span>
+                            <b>⚠️ آخر تحذير من شونق</b>
                         </div>
                     )}
 
@@ -754,13 +699,9 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                             </button>
                         </div>
                         <div className="agc-more-list">
-                            <button type="button" className="agc-more-item" onClick={() => { setMoreOpen(false); setLogOpen(true); }}>
-                                <span className="agc-more-ic"><LogGlyph /></span>
-                                <span><b>سجل المكالمة</b><em>كل اللي انقال في المكالمة</em></span>
-                            </button>
                             <button type="button" className="agc-more-item" onClick={restartCall}>
                                 <span className="agc-more-ic"><RestartGlyph /></span>
-                                <span><b>إعادة المكالمة من البداية</b><em>تبدأ من جديد مع شونق</em></span>
+                                <span><b>إعادة المكالمة من البداية</b></span>
                             </button>
                             <button type="button" className="agc-more-item is-quiet" onClick={() => setMoreOpen(false)}>
                                 <span className="agc-more-ic"><CloseGlyph /></span>
@@ -788,17 +729,12 @@ export default function GameCall({ mode, clock, onClose }: Props) {
 
             {/* ============================ ENDED ============================ */}
             {state.stage === 'ended' && ending && (
-                <section className={`agc-screen agc-incoming agc-ended is-${ending.type}`} aria-labelledby="agc-end-title">
-                    <div className="agc-inc-top">
-                        <span className="agc-inc-tag"><i aria-hidden="true" />مكالمة صوتية</span>
-                        <span className="agc-inc-net">STC · 5G</span>
-                    </div>
-
+                <section className={`agc-screen agc-ended is-${ending.type}`} aria-labelledby="agc-end-title">
                     <div className="agc-inc-main">
-                        <div className="agc-inc-avatar" aria-hidden="true">
+                        <div className="agc-inc-avatar agc-end-avatar" aria-hidden="true">
                             <span className="agc-end-ring"><b>ش</b></span>
                         </div>
-                        <h2 id="agc-end-title" className="agc-inc-name">شونق</h2>
+                        <div className="agc-end-hero"><h2 id="agc-end-title" className="agc-inc-name">شونق</h2></div>
                         <p className="agc-end-status">
                             <span>انتهت المكالمة</span>
                             {elapsed > 0 && (
@@ -808,12 +744,20 @@ export default function GameCall({ mode, clock, onClose }: Props) {
                                 </>
                             )}
                         </p>
+                        <p className="agc-end-result">
+                            <b>{ending.title}</b>
+                            <span className="agc-ring-score-in"><b>{arabicDigits(state.score)}</b> من {arabicDigits(MAX_SCORE)}</span>
+                        </p>
                     </div>
 
-                    <div className="agc-inc-actions agc-inc-actions-single">
-                        <button type="button" className="agc-round-btn is-decline agc-close-ended" onClick={closeEnded}>
-                            <span className="agc-round-circle"><PhoneOffGlyph /></span>
+                    <div className="agc-inc-actions agc-end-actions">
+                        <button type="button" className="agc-round-btn agc-close-ended" onClick={closeEnded}>
+                            <span className="agc-round-circle agc-close-circle"><CloseGlyph /></span>
                             <span>إغلاق</span>
+                        </button>
+                        <button type="button" className="agc-round-btn is-accept agc-restart" onClick={restartCall}>
+                            <span className="agc-round-circle"><PhoneCallGlyph /></span>
+                            <span>أعد المكالمة</span>
                         </button>
                     </div>
                 </section>

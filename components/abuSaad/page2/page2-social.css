@@ -566,3 +566,10 @@
 .x-ccount { font-size: 12px; color: rgba(255, 255, 255, .55); margin-right: auto; }
 .x-compose-foot { justify-content: flex-start; gap: 10px; }
 .ig-bio b { display: inline-flex; align-items: center; gap: 4px; }
+
+/* AI typing indicator */
+.tg-b.is-typing, .ms-b.is-typing { display: inline-flex; align-items: center; gap: 4px; min-width: 44px; padding: 11px 13px; }
+.tg-b.is-typing i, .ms-b.is-typing i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .45; animation: chatTyping 1s ease-in-out infinite; }
+.tg-b.is-typing i:nth-child(2), .ms-b.is-typing i:nth-child(2) { animation-delay: .15s; }
+.tg-b.is-typing i:nth-child(3), .ms-b.is-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes chatTyping { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }

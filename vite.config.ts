@@ -5,6 +5,9 @@ import react from '@vitejs/plugin-react';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
+    define: {
+      __APP_BUILD_ID__: JSON.stringify(String(Date.now())),
+    },
     server: {
       port: 4173,
       // إذا كان المنفذ مشغولاً ينتقل Vite تلقائياً إلى المنفذ التالي المتاح.

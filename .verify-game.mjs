@@ -196,11 +196,13 @@ try {
     }
     const ended = await waitFor(page, { stage: 'ended', ending: 'best', autoSkip: true }, 30000);
     ok('A11: five best answers → best ending with full score', ended.score === 5, JSON.stringify(ended));
-    ok('A12: ending screen shows title, score ٥ من ٥ and all-correct breakdown', await page.evaluate(() => {
+    ok('A12: minimal ending screen shows caller, score ٥ / ٥ and both actions', await page.evaluate(() => {
         const title = document.querySelector('.agc-end-hero h2')?.textContent?.trim() || '';
         const ring = document.querySelector('.agc-ring-score-in b')?.textContent?.trim() || '';
-        const correct = document.querySelectorAll('.agc-end-breakdown li.res-correct').length;
-        return title.length > 3 && ring === '٥' && correct === 5;
+        const result = document.querySelector('.agc-end-result b')?.textContent?.trim() || '';
+        const hasClose = !!document.querySelector('.agc-close-ended');
+        const hasRestart = !!document.querySelector('.agc-restart');
+        return title === 'شونق' && ring === '٥' && result.length > 3 && hasClose && hasRestart;
     }));
     await sleep(400);
     await screenShot(page, 'v2-06-ending-best.png');

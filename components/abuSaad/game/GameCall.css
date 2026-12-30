@@ -934,6 +934,66 @@
     to { opacity: 1; transform: scale(1); }
 }
 
+/* ============================================================
+   Minimal iPhone-call polish (clean, quiet, few elements)
+   ============================================================ */
+.agc-incoming, .agc-connecting { padding: 58px 22px 34px; }
+.agc-incoming .agc-inc-main, .agc-connecting .agc-inc-main { padding-bottom: 0; }
+.agc-inc-avatar { margin-bottom: 20px; }
+.agc-inc-name { font-size: 38px; margin-bottom: 6px; }
+.agc-inc-alias { font-size: 13px; }
+.agc-inc-sub { margin-top: 8px; font-size: 11.5px; color: rgba(255, 255, 255, .62); letter-spacing: .01em; }
+.agc-incoming .agc-inc-actions, .agc-connecting .agc-inc-actions { padding-bottom: 8px; }
+
+.agc-call { padding: 58px 16px 30px; }
+.agc-hero { padding-top: 4px; }
+.agc-hero-name { font-size: 32px; margin-bottom: 4px; }
+.agc-hero-timer { font-size: 13px; color: rgba(255, 255, 255, .72); letter-spacing: .06em; }
+.agc-hud { gap: 14px; margin-top: 10px; opacity: .92; }
+.agc-hud .agc-score-pill, .agc-hud .agc-mood-pill {
+    height: auto; padding: 0; border: 0; background: none; backdrop-filter: none;
+    -webkit-backdrop-filter: none; box-shadow: none; gap: 5px;
+}
+.agc-hud .agc-score-pill > b { font-size: 12px; color: rgba(255, 255, 255, .96); }
+.agc-hud .agc-score-pill > span { font-size: 9.5px; color: rgba(255, 255, 255, .5); }
+.agc-hud .agc-mood-pill > b { font-size: 11px; }
+.agc-mid { padding-top: 16px; }
+.agc-mid-in { gap: 10px; }
+.agc-caption { padding: 12px 14px 14px; border-radius: 26px; background: linear-gradient(170deg, rgba(255, 255, 255, .15) 0%, rgba(255, 255, 255, .065) 100%); }
+.agc-caption-head { margin-bottom: 8px; }
+.agc-spk { font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, .78); gap: 6px; }
+.agc-who-dot { width: 18px; height: 18px; font-size: 9px; }
+.agc-audio-chip { font-size: 8.4px; height: 18px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .62); }
+.agc-caption-body { max-height: 136px; }
+.agc-caption.is-waiting .agc-caption-body { max-height: 96px; }
+.agc-caption-text { font-size: 16px; line-height: 1.7; font-weight: 600; }
+.agc-choices { gap: 8px; margin-top: 2px; }
+.agc-choices-head { padding: 0 6px; }
+.agc-choices-head h3 { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .72); }
+.agc-choice { padding: 10px 11px; border-radius: 21px; gap: 10px; }
+.agc-choice-letter { width: 25px; height: 25px; font-size: 11px; background: rgba(255, 255, 255, .13); border-color: rgba(255, 255, 255, .2); }
+.agc-choice-text { font-size: 12.8px; line-height: 1.6; }
+.agc-hold-banner { justify-content: center; padding: 7px 12px; margin: 8px 14px 0; border-radius: 999px; background: rgba(255, 86, 72, .18); border-color: rgba(255, 132, 120, .34); }
+.agc-hold-banner b { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .9); }
+.agc-pad { padding-top: 10px; max-width: 300px; gap: 12px 4px; }
+.agc-pad-circle { width: 56px; height: 56px; background: rgba(255, 255, 255, .13); }
+.agc-pad-btn em { font-size: 10px; color: rgba(255, 255, 255, .72); }
+
+/* ended — quiet iPhone "call ended" screen */
+.agc-ended { padding: 62px 24px 40px; }
+.agc-ended .agc-inc-main { padding-bottom: 0; }
+.agc-end-avatar { margin-bottom: 18px; }
+.agc-ended .agc-inc-name { margin-bottom: 5px; }
+.agc-end-status { font-size: 13px; color: rgba(255, 255, 255, .62); }
+.agc-end-result { margin: 13px 0 0; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: rgba(255, 255, 255, .58); }
+.agc-end-result b { font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .86); }
+.agc-end-result span { font-variant-numeric: tabular-nums; }
+.agc-end-actions { padding: 0 40px; gap: 24px; }
+.agc-end-actions .agc-round-btn { min-width: 96px; }
+.agc-close-circle { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .24); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 12px 24px -14px rgba(0, 0, 0, .55); }
+.agc-close-circle svg { width: 24px; height: 24px; filter: none; }
+.agc-ended .agc-restart .agc-round-circle { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
     .agc-root *,
     .agc-root *::before,

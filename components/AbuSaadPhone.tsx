@@ -15,13 +15,26 @@ const DEVICE_H = 868;
 const MAX_PAGE = PAGE_APPS.length - 1;
 const TZ = 'Asia/Riyadh';
 
-/* مكالمة شونق الواردة تجي مرة واحدة فقط — بعدها ما ترن ولا تجي مرة ثانية */
-const SHONG_RANG_KEY = 'iabs-abu-saad-shong-rang-v1';
+/* مكالمة شونق: ترن مرة واحدة لكل نسخة/تحديث — أي تحديث جديد يصفّر الجوال ويعيد اتصال شونق */
+declare const __APP_BUILD_ID__: string | undefined;
+const APP_BUILD_ID = (() => {
+    try {
+        // في التطوير كل تحميل/تحديث HMR يعتبر نسخة جديدة عشان الجوال يترست
+        if (import.meta.env.DEV) return `dev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        return typeof __APP_BUILD_ID__ !== 'undefined' ? String(__APP_BUILD_ID__) : 'prod';
+    } catch {
+        return 'prod';
+    }
+})();
+const SHONG_RANG_KEY = 'iabs-abu-saad-shong-rang-v2';
 const shongAlreadyRang = () => {
-    try { return window.localStorage.getItem(SHONG_RANG_KEY) === '1'; } catch { return false; }
+    try { return window.localStorage.getItem(SHONG_RANG_KEY) === APP_BUILD_ID; } catch { return false; }
 };
 const markShongRang = () => {
-    try { window.localStorage.setItem(SHONG_RANG_KEY, '1'); } catch { /* ignore */ }
+    try { window.localStorage.setItem(SHONG_RANG_KEY, APP_BUILD_ID); } catch { /* ignore */ }
+};
+const clearShongRang = () => {
+    try { window.localStorage.removeItem(SHONG_RANG_KEY); } catch { /* ignore */ }
 };
 
 type PrayerState = { fajr: string; dhuhr: string; asr: string; maghrib: string; isha: string };
@@ -111,9 +124,9 @@ const MiniRing: React.FC<{ pct: number; color: string; size?: number }> = ({ pct
 const AppBadge: React.FC<{ app: AppDef }> = ({ app }) => app.badge ? <span className="asp-app-badge">{app.badge}</span> : null;
 
 const HomeApp: React.FC<{ app: AppDef; now: Date; onOpen: (id: string, ev: React.MouseEvent | React.PointerEvent) => void }> = React.memo(({ app, now, onOpen }) => (
-    <button className="asp-app" onClick={(e) => onOpen(app.id, e)} aria-label={`فتح ${app.name}`}>
+    <button className="asp-app" onClick={(e) => onOpen(app.id, e)} aria-label={`فتح ${app.name}`} title={app.ar || app.name}>
         <span className="asp-app-icon"><AppIcon app={app} now={now} /><AppBadge app={app} /></span>
-        <span className="asp-app-label">{app.name}</span>
+        <span className="asp-app-label" dir="auto">{app.ar || app.name}</span>
     </button>
 ));
 HomeApp.displayName = 'HomeApp';
@@ -161,7 +174,7 @@ const LockScreen: React.FC<{
     const dragging = dragY !== 0 && mode === 'lock';
     const [hhRaw, mm] = timeHM.split(':');
     const hh24 = Number(hhRaw);
-    const clock = `${Number.isFinite(hh24) ? (hh24 % 12 || 12) : 12}:${mm}`;
+    const clock = timeHM;
     const nowMin = (Number.isFinite(hh24) ? hh24 : 0) * 60 + (Number(mm) || 0);
     const nextIdx = PRAYER_ITEMS.findIndex(p => { const [h, m] = prayer[p.key].split(':').map(Number); return h * 60 + m > nowMin; });
     const nextKey = PRAYER_ITEMS[nextIdx >= 0 ? nextIdx : 0].key;
@@ -401,8 +414,8 @@ const OfflineScreen: React.FC<{
             <h3>{air ? 'وضع الطيران قيد التشغيل' : 'لا يوجد اتصال بالإنترنت'}</h3>
             <p>
                 {air
-                    ? `أوقف وضع الطيران أو شغّل Wi‑Fi لتتمكن من استخدام «${app.name}».`
-                    : `قم بتشغيل Wi‑Fi أو بيانات الجوال للاتصال بالشبكة واستخدام «${app.name}».`}
+                    ? `أوقف وضع الطيران أو شغّل Wi‑Fi لتتمكن من استخدام «${app.ar || app.name}».`
+                    : `قم بتشغيل Wi‑Fi أو بيانات الجوال للاتصال بالشبكة واستخدام «${app.ar || app.name}».`}
             </p>
             <div className="asp-offline-actions">
                 <button className="asp-offline-btn primary" onClick={onEnableWifi}>
@@ -423,7 +436,7 @@ const SearchOverlay: React.FC<{ now: Date; onClose: () => void; onPick: (id: str
     const query = q.trim().toLowerCase();
     const results = useMemo(() => {
         if (!query) return [];
-        return ALL_APP_LIST.filter(a => `${a.name} ${a.keywords || ''} ${a.screen}`.toLowerCase().includes(query));
+        return ALL_APP_LIST.filter(a => `${a.name} ${a.ar || ''} ${a.keywords || ''} ${a.screen}`.toLowerCase().includes(query));
     }, [query]);
     const ids = query ? results.map(a => a.id) : SUGGESTED;
     return (
@@ -448,7 +461,7 @@ const SearchOverlay: React.FC<{ now: Date; onClose: () => void; onPick: (id: str
                             return (
                                 <button key={id} className="asp-search-app" onClick={(e) => onPick(id, e)} aria-label={`فتح ${a.name}`}>
                                     <span className="asp-search-ic"><AppIcon app={a} now={now} /></span>
-                                    <em>{a.name}</em>
+                                    <em>{a.ar || a.name}</em>
                                     {query && a.keywords && <small>{a.keywords.split(' ').slice(0, 2).join(' · ')}</small>}
                                 </button>
                             );
@@ -495,7 +508,18 @@ const APP_OPEN_MS = 540;
 const APP_CLOSE_MS = 380;
 export default function AbuSaadPhone() {
     const [now, setNow] = useState<Date>(() => new Date());
-    useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
+    useEffect(() => {
+        /* tick exactly on the minute boundary (no per-second re-render of the whole phone tree);
+           alarms run on their own independent watcher */
+        let id = 0;
+        const schedule = () => {
+            const d = new Date();
+            const wait = 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 30;
+            id = window.setTimeout(() => { setNow(new Date()); schedule(); }, wait);
+        };
+        schedule();
+        return () => window.clearTimeout(id);
+    }, []);
     useAlarmWatcher();
     useEffect(() => installAudioUnlock(), []);
     useEffect(() => {
@@ -532,6 +556,8 @@ export default function AbuSaadPhone() {
     const waPushTimer = useRef<number | null>(null);
     const [isSwiping, setIsSwiping] = useState(false);
     const [gameCall, setGameCall] = useState<{ mode: GameCallMode; id: number } | null>(null);
+    const [ringReset, setRingReset] = useState(0);
+    const [fastRing, setFastRing] = useState(false);
 
     const [scale, setScale] = useState(1);
     const fitRef = useRef<HTMLDivElement>(null);
@@ -586,17 +612,44 @@ export default function AbuSaadPhone() {
         return () => { ctrl.abort(); clearTimeout(timer); };
     }, []);
 
-    /* كل ما يفتح جوال أبو سعد: شونق يتصل عليه مرة واحدة فقط بعد دقيقة — وبعد ما تخلص المكالمة ما ترن مرة ثانية ولا تجي مرة ثانية */
+    /* كل ما يفتح جوال أبو سعد: شونق يتصل عليه مرة واحدة لكل نسخة/تحديث — وبعد التحديث يرجع الجوال ويترست الاتصال */
     useEffect(() => {
         if (shongAlreadyRang()) return undefined;
         const override = (window as unknown as { __ABU_SAAD_FIRST_RING_MS__?: unknown }).__ABU_SAAD_FIRST_RING_MS__;
-        const delay = typeof override === 'number' && override >= 0 ? override : 60_000;
+        const delay = fastRing ? 900 : (typeof override === 'number' && override >= 0 ? override : 60_000);
         const t = window.setTimeout(() => {
             if (shongAlreadyRang()) return;
             markShongRang();
+            setFastRing(false);
             setGameCall(prev => prev ?? { mode: 'incoming', id: Date.now() });
         }, delay);
         return () => window.clearTimeout(t);
+    }, [ringReset, fastRing]);
+
+    /* بعد أي تحديث (HMR/بناء جديد): صفّر الجوال وأعد اتصال شونق تلقائياً */
+    useEffect(() => {
+        const hot = (import.meta as unknown as {
+            hot?: { on?: (e: string, cb: () => void) => void; off?: (e: string, cb: () => void) => void };
+        }).hot;
+        const resetPhone = () => {
+            clearShongRang();
+            setGameCall(null);
+            setActiveId(null);
+            setPhase('closed');
+            setCcOpen(false);
+            setSearchOpen(false);
+            setMode('lock');
+            setDragY(0);
+            setDragX(0);
+            setFastRing(true);
+            setRingReset(v => v + 1);
+        };
+        hot?.on?.('vite:afterUpdate', resetPhone);
+        window.addEventListener('iabs-app-updated', resetPhone);
+        return () => {
+            hot?.off?.('vite:afterUpdate', resetPhone);
+            window.removeEventListener('iabs-app-updated', resetPhone);
+        };
     }, []);
 
     /* الاتصال بشونق من تطبيق الهاتف (جهات الاتصال / المفضلة / الأخيرة) */

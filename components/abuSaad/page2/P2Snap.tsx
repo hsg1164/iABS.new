@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { ScreenProps } from '../AppScreen';
 import { P1Icon, P1Avatar, useToast, P1Toast, ph, rTime } from '../page1/P1Kit';
 import { LEVEL_ONE, fmtK } from './p2-real';
 import { PEOPLE, personAvatar, personColors, personHandle, type Person } from './people';
+import { askChatAI, loadAiChat, saveAiChat } from './p2-chat-ai';
 import './page2-social.css';
 import './page2-snap.css';
 
@@ -443,22 +444,65 @@ export const SnapApp: React.FC<P> = () => {
 };
 
 /* ---------- friend chat ---------- */
+type ScMsg = { me?: boolean; t: string; w: string; img?: string; snap?: boolean };
+const SC_SEED: ScMsg[] = [
+    { t: 'هلا والله 👋', w: '٤:١٠ م' },
+    { me: true, t: 'هلا فيك 🤍', w: '٤:١١ م' },
+    { t: 'البث الليلة الساعة ٩؟', w: '٤:١٢ م' },
+    { me: true, t: 'أكيد، جهزت القصة الجديدة 😂', w: '٤:١٣ م' },
+];
+
 const ScChat: React.FC<{ friend: Friend; onBack: () => void; onStory: () => void; toast: (m: string) => void }> = ({ friend, onBack, onStory, toast }) => {
-    const [msgs, setMsgs] = useState<{ me?: boolean; t: string; w: string; img?: string; snap?: boolean }[]>([
-        { t: 'هلا والله 👋', w: '٤:١٠ م' },
-        { me: true, t: 'هلا فيك 🤍', w: '٤:١١ م' },
-        { t: 'البث الليلة الساعة ٩؟', w: '٤:١٢ م' },
-        { me: true, t: 'أكيد، جهزت القصة الجديدة 😂', w: '٤:١٣ م' },
-    ]);
+    const chatKey = `sc-${friend.h}`;
+    const [msgs, setMsgs] = useState<ScMsg[]>(() => {
+        const stored = loadAiChat(chatKey, SC_SEED.map(m => ({ me: m.me, text: m.t, time: m.w, img: m.img, snap: m.snap })));
+        return stored.map(m => ({ me: m.me, t: m.text, w: m.time || '', img: m.img, snap: m.snap }));
+    });
     const [v, setV] = useState('');
-    const send = () => { const t = v.trim(); if (!t) return; setV(''); setMsgs(m => [...m, { me: true, t, w: rTime(new Date()) }]); setTimeout(() => setMsgs(m => [...m, { t: '👌🔥', w: rTime(new Date()) }]), 700); };
-    const snapBack = () => { const img = GALLERY[Math.floor(Math.random() * 8)]; setMsgs(m => [...m, { me: true, t: 'سناب', w: rTime(new Date()), img, snap: true }]); toast('أرسلت سناب 👻'); };
+    const [typing, setTyping] = useState(false);
+    const busy = useRef(false);
+    const persist = (arr: ScMsg[]) => saveAiChat(chatKey, arr.map(m => ({ me: m.me, text: m.t, time: m.w, img: m.img, snap: m.snap })));
+    const send = () => {
+        const t = v.trim();
+        if (!t || busy.current) return;
+        setV('');
+        const next: ScMsg[] = [...msgs, { me: true, t, w: rTime(new Date()) }];
+        setMsgs(next);
+        persist(next);
+        busy.current = true;
+        setTyping(true);
+        const about = `صديقك في سناب شات${friend.notes?.length ? ` · ${friend.notes.join(' · ')}` : ''}`;
+        askChatAI({
+            name: friend.n.replace(/\s*👑\s*/g, ''),
+            about,
+            platform: 'Snapchat',
+            history: next.map(m => ({ me: m.me, text: m.t, snap: m.snap })),
+        })
+            .then(reply => {
+                const after: ScMsg[] = [...next, { t: reply, w: rTime(new Date()) }];
+                setMsgs(after);
+                persist(after);
+            })
+            .catch(() => {
+                const after: ScMsg[] = [...next, { t: '⚠️ تعذّر الاتصال بالذكاء الاصطناعي الآن، أعد إرسال رسالتك بعد لحظة.', w: rTime(new Date()) }];
+                setMsgs(after);
+                persist(after);
+            })
+            .finally(() => { busy.current = false; setTyping(false); });
+    };
+    const snapBack = () => {
+        const img = GALLERY[Math.floor(Math.random() * 8)];
+        const after: ScMsg[] = [...msgs, { me: true, t: 'سناب', w: rTime(new Date()), img, snap: true }];
+        setMsgs(after);
+        persist(after);
+        toast('أرسلت سناب 👻');
+    };
     return (
         <div className="aspv-page ap1 dark ap2 ap2-sc scx sc-chatview">
             <header className="sc-chd">
                 <button aria-label="رجوع" onClick={onBack}><Ico n="chev-r" s={22} /></button>
                 <P1Avatar name={friend.n.slice(0, 1)} from={friend.from} to={friend.to} size={38} img={friend.img} />
-                <div><b>{friend.n}</b><small>@{friend.h}{friend.streak ? ` · 🔥 ${friend.streak}` : ''}</small></div>
+                <div><b>{friend.n}</b><small>{typing ? 'يكتب…' : `@${friend.h}${friend.streak ? ` · 🔥 ${friend.streak}` : ''}`}</small></div>
                 <button aria-label="قصة" onClick={onStory}><Ico n="circle" s={19} /></button>
                 <button aria-label="مكالمة" onClick={() => toast('جاري الاتصال…')}><Ico n="phone" s={19} /></button>
             </header>
@@ -472,6 +516,7 @@ const ScChat: React.FC<{ friend: Friend; onBack: () => void; onStory: () => void
                         <em>{m.w}</em>
                     </div>
                 ))}
+                {typing && <div className="sc-b is-typing" aria-label="يكتب"><i /><i /><i /></div>}
             </div>
             <div className="sc-input">
                 <button aria-label="سناب" onClick={snapBack}><Ico n="camera" s={20} /></button>

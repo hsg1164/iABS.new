@@ -18,6 +18,8 @@ export type ScreenKind =
 export type AppDef = {
     id: string;
     name: string;
+    /** الاسم العربي الظاهر على الشاشة الرئيسية (العلامات التجارية تبقى باسمها) */
+    ar?: string;
     keywords?: string;
     badge?: string;
     screen: ScreenKind;
@@ -39,26 +41,26 @@ export const A = (def: AppDef): AppDef => def;
 
 export const APPS: Record<string, AppDef> = {
     /* ============ Built-in iOS apps (home page 1) ============ */
-    calendar: { id: 'calendar', name: 'Calendar', keywords: 'تقويم مواعيد', apple: 'calendar', screen: 'calendarapp', brand: '#ff3b30', bg: '#f2f2f7', statusDark: true },
-    photos: { id: 'photos', name: 'Photos', keywords: 'صور معرض', img: 'photos', apple: 'photos', screen: 'photos', brand: '#ff9500', bg: '#000' },
-    camera: { id: 'camera', name: 'Camera', keywords: 'كاميرا تصوير', img: 'camera', apple: 'camera', screen: 'camera', brand: '#1c1c1e', bg: '#000' },
-    maps: { id: 'maps', name: 'Maps', keywords: 'خرائط apple maps', img: 'maps', apple: 'maps', screen: 'maps', brand: '#34c759', bg: '#e9efe6' },
-    tv: { id: 'tv', name: 'TV', keywords: 'apple tv تلفزيون افلام', img: 'tv', apple: 'tv', screen: 'tv', brand: '#ffffff', bg: '#000000' },
-    clock: { id: 'clock', name: 'Clock', keywords: 'ساعة منبه مؤقت', apple: 'clock', screen: 'clock', brand: '#ff9f0a', bg: '#000000' },
-    notes: { id: 'notes', name: 'Notes', keywords: 'ملاحظات مذكرات', img: 'notes', apple: 'notes', screen: 'notes', brand: '#ffcc00', bg: '#f6f2e8', statusDark: true },
-    stocks: { id: 'stocks', name: 'Stocks', keywords: 'اسهم تداول', img: 'stocks', apple: 'stocks', screen: 'stocks', brand: '#30d158', bg: '#000000' },
-    news: { id: 'news', name: 'News', keywords: 'اخبار', img: 'news', apple: 'news', screen: 'news', brand: '#ff375f', bg: '#f2f2f7', statusDark: true },
-    podcasts: { id: 'podcasts', name: 'Podcasts', keywords: 'بودكاست', img: 'podcasts', apple: 'podcasts', screen: 'podcasts', brand: '#9b4dff', bg: '#0d0a14' },
+    calendar: { id: 'calendar', name: 'Calendar', ar: 'التقويم', keywords: 'تقويم مواعيد', apple: 'calendar', screen: 'calendarapp', brand: '#ff3b30', bg: '#f2f2f7', statusDark: true },
+    photos: { id: 'photos', name: 'Photos', ar: 'الصور', keywords: 'صور معرض', img: 'photos', apple: 'photos', screen: 'photos', brand: '#ff9500', bg: '#000' },
+    camera: { id: 'camera', name: 'Camera', ar: 'الكاميرا', keywords: 'كاميرا تصوير', img: 'camera', apple: 'camera', screen: 'camera', brand: '#1c1c1e', bg: '#000' },
+    maps: { id: 'maps', name: 'Maps', ar: 'الخرائط', keywords: 'خرائط apple maps', img: 'maps', apple: 'maps', screen: 'maps', brand: '#34c759', bg: '#e9efe6' },
+    tv: { id: 'tv', name: 'TV', ar: 'التلفزيون', keywords: 'apple tv تلفزيون افلام', img: 'tv', apple: 'tv', screen: 'tv', brand: '#ffffff', bg: '#000000' },
+    clock: { id: 'clock', name: 'Clock', ar: 'الساعة', keywords: 'ساعة منبه مؤقت', apple: 'clock', screen: 'clock', brand: '#ff9f0a', bg: '#000000' },
+    notes: { id: 'notes', name: 'Notes', ar: 'الملاحظات', keywords: 'ملاحظات مذكرات', img: 'notes', apple: 'notes', screen: 'notes', brand: '#ffcc00', bg: '#f6f2e8', statusDark: true },
+    stocks: { id: 'stocks', name: 'Stocks', ar: 'الأسهم', keywords: 'اسهم تداول', img: 'stocks', apple: 'stocks', screen: 'stocks', brand: '#30d158', bg: '#000000' },
+    news: { id: 'news', name: 'News', ar: 'الأخبار', keywords: 'اخبار', img: 'news', apple: 'news', screen: 'news', brand: '#ff375f', bg: '#f2f2f7', statusDark: true },
+    podcasts: { id: 'podcasts', name: 'Podcasts', ar: 'البودكاست', keywords: 'بودكاست', img: 'podcasts', apple: 'podcasts', screen: 'podcasts', brand: '#9b4dff', bg: '#0d0a14' },
     appstore: { id: 'appstore', name: 'App Store', keywords: 'متجر التطبيقات', apple: 'appstore', screen: 'appstore', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true },
-    health: { id: 'health', name: 'Health', keywords: 'صحة خطوات', img: 'health', apple: 'health', screen: 'health', brand: '#ff2d55', bg: '#000000' },
-    settings: { id: 'settings', name: 'Settings', keywords: 'اعدادات ضبط', img: 'settings', apple: 'settings', screen: 'settings', brand: '#8e8e93', bg: '#f2f2f7', statusDark: true, badge: '1' },
-    shortcuts: { id: 'shortcuts', name: 'Shortcuts', keywords: 'اختصارات', img: 'shortcuts', apple: 'shortcuts', screen: 'shortcuts', brand: '#5e5ce6', bg: '#f2f2f7', statusDark: true },
-    mail: { id: 'mail', name: 'Mail', keywords: 'ايميل بريد', img: 'mail', apple: 'mail', screen: 'mail', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true, badge: '6,608' },
-    reminders: { id: 'reminders', name: 'Reminders', keywords: 'تذكيرات مهام', img: 'reminders', apple: 'reminders', screen: 'reminders', brand: '#ff9500', bg: '#f2f2f7', statusDark: true },
-    phone: { id: 'phone', name: 'Phone', keywords: 'اتصال اتصالات مفاتيح', img: 'phone', apple: 'phone', screen: 'phone', brand: '#34c759', bg: '#f2f2f7', statusDark: true },
-    safari: { id: 'safari', name: 'Safari', keywords: 'متصفح انترنت', img: 'safari', apple: 'safari', screen: 'browser', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true },
-    messages: { id: 'messages', name: 'Messages', keywords: 'رسائل sms ايميل', img: 'messages', apple: 'messages', screen: 'messages', brand: '#34c759', bg: '#000000' },
-    music: { id: 'music', name: 'Music', keywords: 'موسيقى اغاني apple music', img: 'music', apple: 'music', screen: 'music', brand: '#fa2d48', bg: '#101012' },
+    health: { id: 'health', name: 'Health', ar: 'الصحة', keywords: 'صحة خطوات', img: 'health', apple: 'health', screen: 'health', brand: '#ff2d55', bg: '#000000' },
+    settings: { id: 'settings', name: 'Settings', ar: 'الإعدادات', keywords: 'اعدادات ضبط', img: 'settings', apple: 'settings', screen: 'settings', brand: '#8e8e93', bg: '#f2f2f7', statusDark: true, badge: '1' },
+    shortcuts: { id: 'shortcuts', name: 'Shortcuts', ar: 'الاختصارات', keywords: 'اختصارات', img: 'shortcuts', apple: 'shortcuts', screen: 'shortcuts', brand: '#5e5ce6', bg: '#f2f2f7', statusDark: true },
+    mail: { id: 'mail', name: 'Mail', ar: 'البريد', keywords: 'ايميل بريد', img: 'mail', apple: 'mail', screen: 'mail', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true, badge: '6,608' },
+    reminders: { id: 'reminders', name: 'Reminders', ar: 'التذكيرات', keywords: 'تذكيرات مهام', img: 'reminders', apple: 'reminders', screen: 'reminders', brand: '#ff9500', bg: '#f2f2f7', statusDark: true },
+    phone: { id: 'phone', name: 'Phone', ar: 'الهاتف', keywords: 'اتصال اتصالات مفاتيح', img: 'phone', apple: 'phone', screen: 'phone', brand: '#34c759', bg: '#f2f2f7', statusDark: true },
+    safari: { id: 'safari', name: 'Safari', ar: 'سفاري', keywords: 'متصفح انترنت', img: 'safari', apple: 'safari', screen: 'browser', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true },
+    messages: { id: 'messages', name: 'Messages', ar: 'الرسائل', keywords: 'رسائل sms ايميل', img: 'messages', apple: 'messages', screen: 'messages', brand: '#34c759', bg: '#000000' },
+    music: { id: 'music', name: 'Music', ar: 'الموسيقى', keywords: 'موسيقى اغاني apple music', img: 'music', apple: 'music', screen: 'music', brand: '#fa2d48', bg: '#101012' },
 
     /* ============ Social & streaming ============ */
     whatsapp: { id: 'whatsapp', name: 'WhatsApp', keywords: 'واتس دردشة محادثات', img: 'whatsapp', screen: 'whatsapp', brand: '#25d366', bg: '#0b141a' },
@@ -130,7 +132,7 @@ export const APPS: Record<string, AppDef> = {
     flynas: { id: 'flynas', name: 'flynas', keywords: 'طيران ناس حجز', img: 'flynas', screen: 'travel', brand: '#6c2c91', accent: '#f5c542', bg: '#f9f5fb', statusDark: true },
     saudia: { id: 'saudia', name: 'Saudia', keywords: 'الخطوط السعودية طيران', img: 'saudia', screen: 'travel', brand: '#00694e', accent: '#d4b45f', bg: '#f4faf7', statusDark: true },
     opensooq: { id: 'opensooq', name: 'OpenSooq', keywords: 'السوق المفتوح حراج بيع', img: 'opensooq', screen: 'classifieds', brand: '#f15a24', bg: '#f7f7f9', statusDark: true },
-    aladhan: { id: 'aladhan', name: 'Athkar', keywords: 'اذكار ادعية قران', img: 'aladhan', screen: 'athkar', brand: '#2dd4bf', bg: '#071a16' },
+    aladhan: { id: 'aladhan', name: 'Athkar', ar: 'الأذكار', keywords: 'اذكار ادعية قران', img: 'aladhan', screen: 'athkar', brand: '#2dd4bf', bg: '#071a16' },
     stcpay: { id: 'stcpay', name: 'stc pay', keywords: 'اس تي سي باي محفظة', img: 'stcpay', custom: 'stcpay', screen: 'finance', brand: '#6c2bd9', accent: '#53fcb8', bg: '#f7f4ff', statusDark: true },
     tabby: { id: 'tabby', name: 'Tabby', keywords: 'تابي تقسيط', img: 'tabby', custom: 'tabby', screen: 'finance', brand: '#ff4f7d', accent: '#2a1a22', bg: '#fff7fa', statusDark: true },
     haraj: { id: 'haraj', name: 'Haraj', keywords: 'حراج بيع مزاد', img: 'haraj', custom: 'haraj', screen: 'classifieds', brand: '#e11d2e', bg: '#f7f5f0', statusDark: true },
@@ -143,21 +145,21 @@ export const APPS: Record<string, AppDef> = {
     dropbox: { id: 'dropbox', name: 'Dropbox', keywords: 'دروب بوكس ملفات', img: 'dropbox', screen: 'files', brand: '#0061ff', accent: '#0061ff', bg: '#f5f8ff', statusDark: true },
     duolingo: { id: 'duolingo', name: 'Duolingo', keywords: 'دولينجو لغات', img: 'duolingo', screen: 'duolingo', brand: '#58cc02', bg: '#ffffff', statusDark: true },
     strava: { id: 'strava', name: 'Strava', keywords: 'سترافا رياضة جري', img: 'strava', screen: 'strava', brand: '#fc4c02', bg: '#0b0b0b' },
-    weather: { id: 'weather', name: 'Weather', keywords: 'طقس حالة الجو', img: 'weather', apple: 'weather', screen: 'weather', brand: '#3db8ff', bg: '#0f2e63' },
-    calculator: { id: 'calculator', name: 'Calculator', keywords: 'حاسبة حساب', img: 'calculator', apple: 'calculator', screen: 'calculator', brand: '#ff9f0a', bg: '#000000' },
-    files: { id: 'files', name: 'Files', keywords: 'ملفات مستندات', img: 'files', apple: 'files', screen: 'files', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true },
-    'voice-memos': { id: 'voice-memos', name: 'Voice Memos', keywords: 'تسجيل صوت مذكرات', img: 'voicememo', apple: 'voicememo', screen: 'voicememo', brand: '#ff2d55', bg: '#111113', long: true },
-    fitness: { id: 'fitness', name: 'Fitness', keywords: 'لياقة رياضة مشي', img: 'fitness', apple: 'fitness', screen: 'fitness', brand: '#fa2d55', bg: '#000000' },
-    wallet: { id: 'wallet', name: 'Wallet', keywords: 'محفظة بطاقات مدى', img: 'wallet', apple: 'wallet', screen: 'wallet', brand: '#0a84ff', bg: '#000000' },
-    books: { id: 'books', name: 'Books', keywords: 'كتب قراءة', img: 'books', apple: 'books', screen: 'books', brand: '#ff9500', bg: '#f8f4ec', statusDark: true },
-    contacts: { id: 'contacts', name: 'Contacts', keywords: 'جهات اتصال', img: 'contacts', apple: 'contacts', screen: 'contacts', brand: '#8e8e93', bg: '#f2f2f7', statusDark: true },
-    'find-my': { id: 'find-my', name: 'Find My', keywords: 'اين هاتفي موقع', img: 'findmy', apple: 'findmy', screen: 'findmy', brand: '#34c759', bg: '#dfe9df', long: true },
+    weather: { id: 'weather', name: 'Weather', ar: 'الطقس', keywords: 'طقس حالة الجو', img: 'weather', apple: 'weather', screen: 'weather', brand: '#3db8ff', bg: '#0f2e63' },
+    calculator: { id: 'calculator', name: 'Calculator', ar: 'الحاسبة', keywords: 'حاسبة حساب', img: 'calculator', apple: 'calculator', screen: 'calculator', brand: '#ff9f0a', bg: '#000000' },
+    files: { id: 'files', name: 'Files', ar: 'الملفات', keywords: 'ملفات مستندات', img: 'files', apple: 'files', screen: 'files', brand: '#0a84ff', bg: '#f2f2f7', statusDark: true },
+    'voice-memos': { id: 'voice-memos', name: 'Voice Memos', ar: 'المذكرات الصوتية', keywords: 'تسجيل صوت مذكرات', img: 'voicememo', apple: 'voicememo', screen: 'voicememo', brand: '#ff2d55', bg: '#111113', long: true },
+    fitness: { id: 'fitness', name: 'Fitness', ar: 'اللياقة', keywords: 'لياقة رياضة مشي', img: 'fitness', apple: 'fitness', screen: 'fitness', brand: '#fa2d55', bg: '#000000' },
+    wallet: { id: 'wallet', name: 'Wallet', ar: 'المحفظة', keywords: 'محفظة بطاقات مدى', img: 'wallet', apple: 'wallet', screen: 'wallet', brand: '#0a84ff', bg: '#000000' },
+    books: { id: 'books', name: 'Books', ar: 'الكتب', keywords: 'كتب قراءة', img: 'books', apple: 'books', screen: 'books', brand: '#ff9500', bg: '#f8f4ec', statusDark: true },
+    contacts: { id: 'contacts', name: 'Contacts', ar: 'جهات الاتصال', keywords: 'جهات اتصال', img: 'contacts', apple: 'contacts', screen: 'contacts', brand: '#8e8e93', bg: '#f2f2f7', statusDark: true },
+    'find-my': { id: 'find-my', name: 'Find My', ar: 'تحديد موقعي', keywords: 'اين هاتفي موقع', img: 'findmy', apple: 'findmy', screen: 'findmy', brand: '#34c759', bg: '#dfe9df', long: true },
     freeform: { id: 'freeform', name: 'Freeform', keywords: 'رسم لوحة', img: 'freeform', apple: 'freeform', screen: 'freeform', brand: '#5ac8fa', bg: '#f2f2f7', statusDark: true },
-    journal: { id: 'journal', name: 'Journal', keywords: 'يوميات مذكرات', img: 'journal', apple: 'journal', screen: 'journal', brand: '#ff5e7a', bg: '#fff7f2', statusDark: true },
+    journal: { id: 'journal', name: 'Journal', ar: 'دفتر اليوميات', keywords: 'يوميات مذكرات', img: 'journal', apple: 'journal', screen: 'journal', brand: '#ff5e7a', bg: '#fff7f2', statusDark: true },
     'apple-store': { id: 'apple-store', name: 'Apple Store', keywords: 'متجر ابل ايفون', img: 'apple-store', apple: 'applestore', screen: 'applestore', brand: '#0a84ff', bg: '#f5f5f7', statusDark: true, long: true },
     canva: { id: 'canva', name: 'Canva', keywords: 'كانفا تصميم', img: 'canva', custom: 'canva', screen: 'canva', brand: '#00c4cc', accent: '#7d2ae8', bg: '#17122b' },
     shazam: { id: 'shazam', name: 'Shazam', keywords: 'شازام موسيقى', img: 'shazam', custom: 'shazam', screen: 'shazam', brand: '#0866ff', bg: '#07152e' },
-    'translate-apple': { id: 'translate-apple', name: 'Translate', keywords: 'ترجمة ابل', img: 'translate', apple: 'translate', screen: 'translate', brand: '#0a84ff', bg: '#f5f7fb', statusDark: true },
+    'translate-apple': { id: 'translate-apple', name: 'Translate', ar: 'الترجمة', keywords: 'ترجمة ابل', img: 'translate', apple: 'translate', screen: 'translate', brand: '#0a84ff', bg: '#f5f7fb', statusDark: true },
 };
 
 /* Which apps live on each home page (ids). Page 0 mirrors the reference screenshot. */

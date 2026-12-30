@@ -11,6 +11,7 @@ import {
     WA_CONTACTS, WA_META_AI, WA_ME_AVATAR, WA_MODS, findWaContact, getWaReplies, getWaMod, getLeftModNames, transcribeWa, parseGroupReplies,
     loadWaMsgs, saveWaMsgs, newWaMsg, nowListTime, waClock, consumePendingWaChat, type WaContact, type WaMsg,
 } from './p2-wa-ai';
+import { askChatAI } from './p2-chat-ai';
 import './page2-whatsapp.css';
 
 /* ------------------------------------------------------------------ */
@@ -285,9 +286,21 @@ const WaChatRoom: React.FC<{ contact: WaContact; msgs: WaMsg[]; onAppend: (m: Wa
                 onAppend({ id: newWaMsg(), text: item.text, who: item.who, time: waClock(), lt: nowListTime() });
             }
         } catch {
-            const fb = c.fallback[fbRef.current++ % c.fallback.length];
-            const parsed = c.kind === 'group' ? parseGroupReplies(fb, WA_MODS)[0] : { who: undefined as string | undefined, text: fb };
-            onAppend({ id: newWaMsg(), text: parsed.text, who: parsed.who, time: waClock(), lt: nowListTime() });
+            // لا نعرض ردوداً جاهزة محفوظة؛ نحاول رداً حقيقياً مباشراً، وإن فشل الاتصال نُظهر رسالة واضحة.
+            try {
+                const reply = await askChatAI({
+                    name: c.name,
+                    about: c.system.split('\n').slice(0, 3).join(' '),
+                    platform: 'WhatsApp',
+                    history: history.map(m => ({ me: m.me, text: m.text, system: m.system })),
+                    temperature: c.temperature,
+                });
+                if (alive.current) setTypingWho(null);
+                await new Promise(r => setTimeout(r, 260));
+                onAppend({ id: newWaMsg(), text: reply, time: waClock(), lt: nowListTime() });
+            } catch {
+                onAppend({ id: newWaMsg(), text: '⚠️ تعذّر الاتصال بالذكاء الاصطناعي الآن، أعد إرسال رسالتك بعد لحظة.', time: waClock(), lt: nowListTime() });
+            }
         } finally {
             busyRef.current = false;
             if (alive.current) { setTyping(false); setTypingWho(null); setSending(false); }

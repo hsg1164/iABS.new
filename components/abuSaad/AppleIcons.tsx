@@ -50,13 +50,14 @@ export const AppleGlyph: React.FC<{ name: AppleGlyphName; now?: Date }> = ({ nam
 
     switch (name) {
         case 'calendar': {
-            let weekday = 'TUE';
+            let weekday = 'أربعاء';
             let day = '9';
             try {
                 const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Riyadh', weekday: 'short', day: 'numeric' }).formatToParts(now || new Date());
-                const wd = parts.find(p => p.type === 'weekday')?.value;
+                const wd = parts.find(p => p.type === 'weekday')?.value?.toUpperCase();
                 const d = parts.find(p => p.type === 'day')?.value;
-                if (wd) weekday = wd.toUpperCase();
+                const arDays: Record<string, string> = { SUN: 'أحد', MON: 'اثنين', TUE: 'ثلاثاء', WED: 'أربعاء', THU: 'خميس', FRI: 'جمعة', SAT: 'سبت' };
+                if (wd && arDays[wd]) weekday = arDays[wd];
                 if (d) day = d;
             } catch { /* keep fallback date */ }
             return (
@@ -64,7 +65,7 @@ export const AppleGlyph: React.FC<{ name: AppleGlyphName; now?: Date }> = ({ nam
                     <defs><clipPath id="asp-ic-cal"><rect width="64" height="64" rx="15" /></clipPath></defs>
                     <g clipPath="url(#asp-ic-cal)">
                         <rect width="64" height="64" fill="#ffffff" />
-                        <text x="32" y="16.5" textAnchor="middle" fontFamily={FONT} fontSize="10.5" fontWeight="800" fill="#ff3b30" letterSpacing="0.5">{weekday}</text>
+                        <text x="32" y="16.5" textAnchor="middle" fontFamily={FONT} fontSize="10" fontWeight="800" fill="#ff3b30" letterSpacing="0">{weekday}</text>
                         <text x="32" y="52" textAnchor="middle" fontFamily={FONT} fontSize="37" fontWeight="600" fill="#1c1c1e" letterSpacing="-1">{day}</text>
                     </g>
                 </svg>

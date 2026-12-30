@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import type { ScreenProps } from '../AppScreen';
 import { P1Icon, P1Avatar, P1TabBar, P1Sheet, useToast, P1Toast, useNow, rTime, ph } from '../page1/P1Kit';
 import { IG_ME, IG_POSTS as IG_REAL, fmtK, fmtN, timeAgo } from './p2-real';
+import { askChatAI, loadAiChat, saveAiChat } from './p2-chat-ai';
 import './page2-social.css';
 import './page2-ig.css';
 
@@ -59,16 +60,47 @@ const TG_ITEMS: TItem[] = [
     },
 ];
 
+const TG_PERSONAS: Record<string, string> = {
+    bro: 'iMSA3Dq صديق مقرّب من أبو سعد وشريكه في البث والمقاطع، ودود وخفيف الدم ويتكلم بثقة.',
+    inormal: 'inormal مود ومشرف سابق، واقعي وعملي، يرد باختصار وطقطقة خفيفة بدون مجاملة زايدة.',
+    gta: 'شباب قروب GTA RP السعودية، متحمسين لأحداث السيرفر ويتكلمون بلهجة شبابية سريعة.',
+};
+
 const TgChat: React.FC<{ chat: TItem; onBack: () => void }> = ({ chat, onBack }) => {
-    const [msgs, setMsgs] = useState<WBubble[]>(chat.msgs);
+    const chatKey = `tg-${chat.id}`;
+    const [msgs, setMsgs] = useState<WBubble[]>(() => loadAiChat(chatKey, chat.msgs));
     const [draft, setDraft] = useState('');
-    const send = () => { const t = draft.trim(); if (!t) return; setDraft(''); setMsgs(m => [...m, { me: true, text: t, time: rTime(new Date()), tick: '✓✓' }]); };
+    const [typing, setTyping] = useState(false);
+    const busy = useRef(false);
+    const send = () => {
+        const t = draft.trim();
+        if (!t || busy.current) return;
+        setDraft('');
+        const next: WBubble[] = [...msgs, { me: true, text: t, time: rTime(new Date()), tick: '✓✓' }];
+        setMsgs(next);
+        saveAiChat(chatKey, next);
+        if (chat.channel || chat.id === 'saved') return;
+        busy.current = true;
+        setTyping(true);
+        askChatAI({ name: chat.name, about: TG_PERSONAS[chat.id], platform: 'Telegram', history: next })
+            .then(reply => {
+                const after: WBubble[] = [...next, { text: reply, time: rTime(new Date()) }];
+                setMsgs(after);
+                saveAiChat(chatKey, after);
+            })
+            .catch(() => {
+                const after: WBubble[] = [...next, { text: '⚠️ تعذّر الاتصال بالذكاء الاصطناعي الآن، أعد إرسال رسالتك بعد لحظة.', time: rTime(new Date()) }];
+                setMsgs(after);
+                saveAiChat(chatKey, after);
+            })
+            .finally(() => { busy.current = false; setTyping(false); });
+    };
     return (
         <div className="aspv-page ap1 dark ap2 ap2-tg tg-chat">
             <header className="tg-chd">
                 <button onClick={onBack} aria-label="رجوع"><Ico n="chev-r" s={22} /></button>
                 <P1Avatar name={chat.av} from={chat.from} to={chat.to} size={34} />
-                <div className="tg-chd-main"><b>{chat.name} {chat.verified && <Ico n="verified" s={14} className="ap2-verified" />}</b><small>{chat.channel ? `${chat.subs} مشترك` : 'آخر ظهور منذ قليل'}</small></div>
+                <div className="tg-chd-main"><b>{chat.name} {chat.verified && <Ico n="verified" s={14} className="ap2-verified" />}</b><small>{typing ? 'يكتب…' : chat.channel ? `${chat.subs} مشترك` : 'آخر ظهور منذ قليل'}</small></div>
                 <button aria-label="بحث" onClick={() => onBack()}><Ico n="search" s={19} /></button>
                 <button aria-label="قائمة" onClick={() => onBack()}><Ico n="more" s={19} /></button>
             </header>
@@ -81,6 +113,7 @@ const TgChat: React.FC<{ chat: TItem; onBack: () => void }> = ({ chat, onBack })
                         <em>{m.time}{m.tick && <i>{m.tick}</i>}</em>
                     </div>
                 ))}
+                {typing && <div className="tg-b is-typing" aria-label="يكتب"><i /><i /><i /></div>}
                 {chat.channel && <div className="tg-chanbar"><span>👁 {chat.subs} مشترك</span><span>انضم</span></div>}
             </div>
             {!chat.channel && <Composer value={draft} onChange={setDraft} onSend={send} placeholder="رسالة" className="tg-comp" />}
@@ -134,20 +167,54 @@ const MS_CHATS = [
 ];
 const MS_STORIES = [{ n: 'قصتك', av: 'أ', from: '#f59e0b', to: '#7c2d12', me: true }, { n: 'iMSA3Dq', av: 'A', from: '#0ea5e9', to: '#6d28d9' }, { n: 'inormal', av: 'i', from: '#f59e0b', to: '#b45309' }, { n: 'ireim', av: 'r', from: '#22c55e', to: '#15803d' }, { n: 'shaddoh', av: 'S', from: '#ef4444', to: '#7f1d1d' }];
 
+const MS_PERSONAS: Record<string, string> = {
+    m1: 'iMSA3Dq صديق مقرّب من أبو سعد وشريكه في البث والمقاطع، ودود وخفيف الدم ويتكلم بثقة.',
+    m2: 'inormal مود ومشرف سابق، واقعي وعملي، يرد باختصار وطقطقة خفيفة بدون مجاملة زايدة.',
+    m3: 'ireim صديق مهتم بالتقنية والكيبوردات، هادئ ويحب يشرح ويقترح أشياء مفيدة.',
+    m4: 'shaddoh صديق يحب البث والجايمنق، متحمس ودود ويتكلم بلهجة شبابية.',
+    m5: 'maryamqa صديقة متابعة للبث، لطيفة ومهتمة بمواعيد البث والمقاطع وتتفاعل بحرارة.',
+};
+
 const MsChat: React.FC<{ chat: typeof MS_CHATS[number]; onBack: () => void }> = ({ chat, onBack }) => {
-    const [msgs, setMsgs] = useState<WBubble[]>([{ text: 'هلا والله', time: '٤:١٥ م' }, { me: true, text: 'هلا بك', time: '٤:١٦ م' }]);
+    const chatKey = `ms-${chat.id}`;
+    const seed: WBubble[] = [{ text: 'هلا والله', time: '٤:١٥ م' }, { me: true, text: 'هلا بك', time: '٤:١٦ م' }];
+    const [msgs, setMsgs] = useState<WBubble[]>(() => loadAiChat(chatKey, seed));
     const [draft, setDraft] = useState('');
-    const send = () => { const t = draft.trim(); if (!t) return; setDraft(''); setMsgs(m => [...m, { me: true, text: t, time: rTime(new Date()) }]); };
+    const [typing, setTyping] = useState(false);
+    const busy = useRef(false);
+    const send = () => {
+        const t = draft.trim();
+        if (!t || busy.current) return;
+        setDraft('');
+        const next: WBubble[] = [...msgs, { me: true, text: t, time: rTime(new Date()) }];
+        setMsgs(next);
+        saveAiChat(chatKey, next);
+        busy.current = true;
+        setTyping(true);
+        askChatAI({ name: chat.name, about: MS_PERSONAS[chat.id], platform: 'Messenger', history: next })
+            .then(reply => {
+                const after: WBubble[] = [...next, { text: reply, time: rTime(new Date()) }];
+                setMsgs(after);
+                saveAiChat(chatKey, after);
+            })
+            .catch(() => {
+                const after: WBubble[] = [...next, { text: '⚠️ تعذّر الاتصال بالذكاء الاصطناعي الآن، أعد إرسال رسالتك بعد لحظة.', time: rTime(new Date()) }];
+                setMsgs(after);
+                saveAiChat(chatKey, after);
+            })
+            .finally(() => { busy.current = false; setTyping(false); });
+    };
     return (
         <div className="aspv-page ap1 light ap2 ap2-ms ms-chat">
             <header className="ms-chd">
                 <button onClick={onBack} aria-label="رجوع"><Ico n="chev-r" s={22} /></button>
                 <P1Avatar name={chat.av} from={chat.from} to={chat.to} size={34} />
-                <div><b>{chat.name}</b><small>{chat.on ? 'نشط الآن' : 'آخر نشاط أمس'}</small></div>
+                <div><b>{chat.name}</b><small>{typing ? 'يكتب…' : chat.on ? 'نشط الآن' : 'آخر نشاط أمس'}</small></div>
                 <button aria-label="مكالمة" onClick={() => onBack()}><Ico n="phone" s={19} /></button><button aria-label="فيديو" onClick={() => onBack()}><Ico n="video" s={19} /></button>
             </header>
             <div className="ms-msgs">
                 {msgs.map((m, i) => <div key={i} className={`ms-b${m.me ? ' me' : ''}`}>{m.text}<em>{m.time}</em></div>)}
+                {typing && <div className="ms-b is-typing" aria-label="يكتب"><i /><i /><i /></div>}
                 <div className="ms-seen"><P1Avatar name={chat.av} from={chat.from} to={chat.to} size={14} /><span>تمت المشاهدة</span></div>
             </div>
             <Composer value={draft} onChange={setDraft} onSend={send} className="ms-comp" />

@@ -655,6 +655,9 @@ export async function getWaReplies(
 ): Promise<WaParsedReply[]> {
     const temperature = Math.min(1.0, Math.max(0.3, c.temperature));
     const lastUser = [...history].reverse().find(m => m.me);
+    // Arabic persona still answers in English when Abu Saad writes in English.
+    const lastText = lastUser?.text || '';
+    const userWroteEnglish = /[a-zA-Z]/.test(lastText) && !/[\u0600-\u06FF]/.test(lastText);
     const leftNames = c.kind === 'group' ? getLeftModNames(history) : [];
     const mentioned = c.kind === 'group'
         ? (getWaMod(opts?.replyTo?.who) || (lastUser ? findMentionedMod(lastUser.text) : undefined))
@@ -664,25 +667,65 @@ export async function getWaReplies(
 
     const base = buildWaMessages(c, history, { replyTo: opts?.replyTo, activeMods, targetMod });
     const isMeta = c.id === 'meta-ai';
-    let raw = await askGroq(base, { temperature, maxTokens: isMeta ? 900 : c.kind === 'group' ? 700 : 500 });
-    let cleaned = cleanWaReply(raw, c);
+    const allowAnyLang = isMeta || userWroteEnglish;
+    const plainTurns: GroqMsg[] = history
+        .filter(m => !m.system && m.text && m.text.trim())
+        .slice(-12)
+        .map(m => ({ role: m.me ? ('user' as const) : ('assistant' as const), content: m.text.trim() }));
 
-    if (isBadWaReply(cleaned, isMeta)) {
-        const retry: GroqMsg[] = [
-            {
-                role: 'system',
-                content: `${base[0].content}\n\nتنبيه مهم جداً: ردك السابق كان غير مناسب أو غير مفهوم. اقرأ آخر رسالة من أبو سعد ورد عليها الآن برد قصير وطبيعي وواضح بنفس شخصيتك ولهجتك.`,
-            },
-            ...base.slice(1),
-        ];
-        raw = await askGroq(retry, { temperature: Math.max(0.5, temperature - 0.15), maxTokens: 500 });
-        cleaned = cleanWaReply(raw, c);
+    let cleaned = '';
+    let parsed: WaParsedReply[] = [];
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+            let messages: GroqMsg[];
+            let maxTokens = isMeta ? 900 : c.kind === 'group' ? 700 : 500;
+            if (attempt === 0) {
+                messages = base;
+            } else if (attempt === 1) {
+                messages = [
+                    {
+                        role: 'system',
+                        content: `${base[0].content}\n\nتنبيه مهم جداً: ردك السابق كان غير مناسب أو غير مفهوم. اقرأ آخر رسالة من أبو سعد${lastText ? ` («${lastText.slice(0, 160)}»)` : ''} ورد عليها الآن برد قصير وطبيعي ومباشر بنفس شخصيتك ولهجتك${userWroteEnglish ? ' وبالإنجليزية لأن رسالته بالإنجليزية' : ''}.`,
+                    },
+                    ...base.slice(1),
+                ];
+            } else {
+                // last resort: simple direct prompt focused only on the latest message
+                messages = [
+                    {
+                        role: 'system',
+                        content: c.kind === 'group'
+                            ? `أنت أعضاء قروب واتساب سعودي (${c.name})، وتردون على رسالة أبو سعد الأخيرة بردود قصيرة طبيعية بالعامية. اكتب من سطر إلى سطرين بصيغة «الاسم: الرسالة» فقط.`
+                            : `أنت «${c.name}» صديق سعودي لأبو سعد. ${c.system.split('\n')[0]}\nرد على آخر رسالة من أبو سعد برد قصير طبيعي مباشر ${userWroteEnglish ? 'بالإنجليزية' : 'بالعامية السعودية'}. لا تذكر أنك ذكاء اصطناعي ولا تشرح القواعد ولا تقل «ما فهمت». أخرج نص الرسالة فقط.`,
+                    },
+                    ...plainTurns,
+                ];
+                maxTokens = 450;
+            }
+            const raw = await askGroq(messages, { temperature: attempt === 0 ? temperature : Math.max(0.45, temperature - 0.1), maxTokens });
+            cleaned = cleanWaReply(raw, c);
+            if (isBadWaReply(cleaned, allowAnyLang)) continue;
+            if (c.kind === 'group') {
+                const list = parseGroupReplies(cleaned, activeMods);
+                if (!list.length) continue;
+                parsed = list;
+            } else {
+                parsed = [{ text: cleaned }];
+            }
+            break;
+        } catch (err) {
+            lastErr = err;
+        }
+        if (attempt < 2) await new Promise(r => setTimeout(r, 350));
     }
 
-    if (isBadWaReply(cleaned, isMeta)) throw new Error('bad_reply');
+    if (!parsed.length) {
+        throw lastErr instanceof Error ? lastErr : new Error('bad_reply');
+    }
+
     if (c.kind === 'group') {
-        const list = parseGroupReplies(cleaned, activeMods);
-        if (!list.length) throw new Error('bad_reply');
+        const list = parsed;
         // Guarantee leave event if user directly fought/kicked a specific mod and the model forgot [LEAVE:...]
         if (targetMod && lastUser && isFightOrKickMessage(lastUser.text)) {
             const alreadyLeft = list.some(x => x.system && x.eventKind === 'leave' && x.eventWho === targetMod.name);
@@ -697,7 +740,7 @@ export async function getWaReplies(
         }
         return list;
     }
-    return [{ text: cleaned }];
+    return parsed;
 }
 
 export async function getWaReply(c: WaContact, history: WaMsg[]): Promise<{ text: string; who?: string }> {

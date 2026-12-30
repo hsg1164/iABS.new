@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.0",
+    "agentmail": "0.5.54",
     "hls.js": "latest",
     "msedge-tts": "^2.1.1",
     "pusher-js": "7.6.0",
