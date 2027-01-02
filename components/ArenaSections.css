@@ -357,7 +357,7 @@
 .absx .bd .m .vw .vd { width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; flex: none; box-shadow: 0 0 0 0 rgba(255,59,59,.7); animation: absx-vwp 1.6s infinite; }
 .absx .bd .m .vw svg { width: 16px; height: 16px; color: #ffb0b0; flex: none; display: block; }
 .absx .bd .m .vw b { direction: ltr; font: 900 18px var(--fh); color: #fff; line-height: 1; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
-.absx .bd .m .vw .vl { font: 600 12px var(--f); color: #ffc9c9; line-height: 1; }
+.absx .bd .m .vw .vlab { font: 600 12px var(--f); color: #ffc9c9; line-height: 1; }
 .absx .pl.hero .m .vw svg { width: 16px; height: 16px; }
 @keyframes absx-vwp { 0% { box-shadow: 0 0 0 0 rgba(255,59,59,.7); } 70% { box-shadow: 0 0 0 8px rgba(255,59,59,0); } 100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); } }
 @keyframes absx-vwsh { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }

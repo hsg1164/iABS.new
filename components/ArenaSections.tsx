@@ -345,7 +345,7 @@ const ArenaCard: React.FC<{
                             <u className="vd" />
                             <Ico k="eye" />
                             <b><Num value={live?.viewers || 0} /></b>
-                            <span className="vl">{ar ? 'يشاهدون الآن' : 'watching now'}</span>
+                            <span className="vlab">{ar ? 'يشاهدون الآن' : 'watching now'}</span>
                         </span>
                     )}
                 </div>
