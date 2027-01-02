@@ -34,13 +34,13 @@
     ringA(ring);
     requestAnimationFrame(function () { ring.classList.add('go'); });
     var chips = [
-      ['صور', 'top:8%;inset-inline-end:2%', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>'],
-      ['ذكريات', 'top:44%;inset-inline-start:0%', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.5-9-9.2C1.8 7 4.2 4 7.3 4c1.9 0 3.5 1 4.7 2.8C13.2 5 14.8 4 16.7 4 19.8 4 22.2 7 21 10.8 19 15.5 12 20 12 20z"/></svg>'],
-      ['فيديوهات', 'bottom:10%;inset-inline-end:6%', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>']
+      ['صور', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>'],
+      ['ذكريات', '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.5-9-9.2C1.8 7 4.2 4 7.3 4c1.9 0 3.5 1 4.7 2.8C13.2 5 14.8 4 16.7 4 19.8 4 22.2 7 21 10.8 19 15.5 12 20 12 20z"/></svg>'],
+      ['فيديوهات', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>']
     ];
     chips.forEach(function (c, i) {
       var span = document.createElement('span');
-      span.className = 'ch'; span.style.cssText = c[1] + ';animation-delay:' + (i * .8) + 's'; span.innerHTML = c[2] + c[0]; art.appendChild(span);
+      span.className = 'ch ch' + (i + 1); span.style.animationDelay = (i * .8) + 's'; span.innerHTML = c[1] + c[0]; art.appendChild(span);
     });
     for (var i = 0; i < 7; i++) {
       var drop = document.createElement('i'); drop.className = 'drop'; drop.style.cssText = 'left:' + (34 + Math.random() * 34).toFixed(0) + '%;top:' + (14 + Math.random() * 30).toFixed(0) + '%;animation-delay:' + (Math.random() * 2.6).toFixed(1) + 's'; art.appendChild(drop);

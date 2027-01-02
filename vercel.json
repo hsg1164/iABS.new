@@ -5,7 +5,9 @@
   "outputDirectory": "dist",
   "redirects": [
     { "source": "/60day", "destination": "/60day/", "permanent": false },
-    { "source": "/60day/admin", "destination": "/60day/admin/", "permanent": false }
+    { "source": "/60day/admin", "destination": "/60day/admin/", "permanent": false },
+    { "source": "/60day/index.html", "destination": "/60day/", "permanent": true },
+    { "source": "/60day/admin/index.html", "destination": "/60day/admin/", "permanent": true }
   ],
   "headers": [
     {
@@ -15,6 +17,7 @@
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
         { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
       ]
     }

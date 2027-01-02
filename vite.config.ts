@@ -23,6 +23,18 @@ export default defineConfig(({ mode }) => {
             if (!req.url || !['GET', 'HEAD'].includes(req.method || '')) return next();
             const pathname = req.url.split('?')[0];
             const query = req.url.slice(pathname.length);
+            // Clean URLs: /60day/index.html -> /60day/ and admin likewise
+            const base = server.config.base;
+            const legacy: Record<string, string> = {
+              [`${base}60day/index.html`]: `${base}60day/`,
+              [`${base}60day/admin/index.html`]: `${base}60day/admin/`,
+            };
+            if (legacy[pathname]) {
+              res.statusCode = 308;
+              res.setHeader('Location', legacy[pathname] + query);
+              res.end();
+              return;
+            }
             const route = routes.find(route => pathname === route || pathname === route.slice(0, -1));
             if (!route) return next();
             if (pathname !== route) {
@@ -40,10 +52,22 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use((req, res, next) => {
             if (!req.url || !['GET', 'HEAD'].includes(req.method || '')) return next();
             const pathname = req.url.split('?')[0];
+            const query = req.url.slice(pathname.length);
+            const base = server.config.base;
+            const legacy: Record<string, string> = {
+              [`${base}60day/index.html`]: `${base}60day/`,
+              [`${base}60day/admin/index.html`]: `${base}60day/admin/`,
+            };
+            if (legacy[pathname]) {
+              res.statusCode = 308;
+              res.setHeader('Location', legacy[pathname] + query);
+              res.end();
+              return;
+            }
             const route = routes.find(route => pathname === route.slice(0, -1));
             if (!route) return next();
             res.statusCode = 308;
-            res.setHeader('Location', route + req.url.slice(pathname.length));
+            res.setHeader('Location', route + query);
             res.end();
           });
         },

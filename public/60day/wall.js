@@ -1,4 +1,12 @@
-if (location.hash === '#wall') document.documentElement.classList.add('wall-only');
+/* روابط قديمة: نحوّل /60day/index.html#wall و #messages إلى /60day/ النظيف بدون فقدان الوظيفة */
+var initialHash = '';
+try {
+  initialHash = location.hash;
+  var cleanPath = location.pathname.replace(/\/index\.html$/, '/');
+  if (cleanPath !== location.pathname || initialHash === '#wall' || initialHash === '#messages') {
+    history.replaceState(null, '', cleanPath + location.search + (initialHash === '#wall' || initialHash === '#messages' ? '' : initialHash));
+  }
+} catch (e) {}
 
 /* ============================================================
    أرشيف جدار الـ60 — منطق العرض فقط (قراءة فقط)
@@ -302,4 +310,6 @@ if (hoverFine) {
 /* ---------- تشغيل ---------- */
 watchReveal();
 fetchWall(false);
-if (location.hash === '#messages') { document.documentElement.classList.add('wall-only'); setGallery('messages'); }
+var startTab = '';
+try { startTab = sessionStorage.getItem('abs60tab') || ''; sessionStorage.removeItem('abs60tab'); } catch (e) {}
+if (startTab === 'messages' || initialHash === '#messages') setGallery('messages');

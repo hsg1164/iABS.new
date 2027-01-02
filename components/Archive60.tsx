@@ -41,14 +41,19 @@ export default function Archive60(_props: Props) {
       })
       .catch(() => {});
 
-    // Archive CTAs navigate to /60day with the arrival-portal flag, same as
-    // the old iframe postMessage flow.
+    // Archive CTAs navigate to the clean /60day/ URL with the arrival-portal
+    // flag. The messages archive is selected through a session flag so the
+    // page URL stays clean (no index.html or hash).
     const onClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest?.('a[data-link]') as HTMLAnchorElement | null;
       if (!anchor) return;
       e.preventDefault();
-      try { sessionStorage.setItem('abs60', '1'); } catch {}
-      window.location.href = anchor.getAttribute('href') || '/60day/index.html#wall';
+      try {
+        sessionStorage.setItem('abs60', '1');
+        if (anchor.getAttribute('data-link') === 'msgs') sessionStorage.setItem('abs60tab', 'messages');
+        else sessionStorage.removeItem('abs60tab');
+      } catch {}
+      window.location.href = '/60day/';
     };
     host.addEventListener('click', onClick);
 
