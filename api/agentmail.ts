@@ -1,5 +1,5 @@
 // ============================================================
-//  iABS AgentMail — Inbound Webhook (Vercel Edge Function)
+//  iABS AgentMail — Inbound Webhook (Vercel Node.js Function)
 //  POST /api/agentmail
 //
 //  Receives AgentMail `message.received` webhooks.
@@ -16,9 +16,8 @@
 
 import { createLiveAgentMailAdapter } from '../services/agentmail';
 
-export const config = {
-  runtime: 'edge',
-};
+// Use Vercel's default Node.js runtime: the AgentMail SDK depends on Node APIs
+// and optional packages that are not supported in the Edge runtime.
 
 export default async function handler(request: Request) {
   if (request.method !== 'POST') {
