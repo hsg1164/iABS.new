@@ -11,9 +11,20 @@ export default async function handler(request: Request) {
     return new Response(JSON.stringify({ error: 'Endpoint is required' }), { status: 400 });
   }
 
+  // حماية من إساءة استخدام البروكسي: نقبل فقط روابط https على نطاق kick.com
+  let target: URL;
+  try {
+    target = new URL(endpoint);
+  } catch {
+    return new Response(JSON.stringify({ error: 'Invalid endpoint' }), { status: 400 });
+  }
+  if (target.protocol !== 'https:' || !/(^|\.)kick\.com$/i.test(target.hostname) || target.username || target.password) {
+    return new Response(JSON.stringify({ error: 'Forbidden endpoint' }), { status: 403 });
+  }
+
   try {
     // الخادم الخاص بك (Vercel) هو من سيقوم بالطلب الآن وليس المتصفح
-    const apiResponse = await fetch(endpoint, {
+    const apiResponse = await fetch(target.toString(), {
       headers: {
         'Accept': 'application/json',
         // UA مختصر فقط — الـ UA الكامل يفعّل حظر Kick الأمني (403)

@@ -26,8 +26,16 @@ export interface ChatMessage {
     avatar: string;
   };
   role: 'owner' | 'moderator' | 'vip' | 'user';
+  badges?: string[];
+  subscriberMonths?: number;
+  replyTo?: { username: string; content: string };
   color?: string; // Legacy support
   timestamp?: number;
+}
+
+export interface PinnedChatMessage {
+  message: ChatMessage | null;
+  pinnedBy?: string;
 }
 
 export interface KickDonation {

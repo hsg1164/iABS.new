@@ -721,10 +721,24 @@ export default defineConfig(({ mode }) => {
               
               try {
                 const targetUrl = Array.isArray(endpoint) ? endpoint[0] : endpoint;
+                // حماية من إساءة استخدام البروكسي: نقبل فقط روابط https على نطاق kick.com
+                let target: URL;
+                try {
+                  target = new URL(targetUrl);
+                } catch {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ error: 'Invalid endpoint' }));
+                  return;
+                }
+                if (target.protocol !== 'https:' || !/(^|\.)kick\.com$/i.test(target.hostname) || target.username || target.password) {
+                  res.statusCode = 403;
+                  res.end(JSON.stringify({ error: 'Forbidden endpoint' }));
+                  return;
+                }
                 
                 // Use built-in Node.js fetch (Node 18+)
                 // ملاحظة: UA مختصر فقط — الـ UA الكامل يفعّل حظر Kick الأمني (403)
-                const response = await fetch(targetUrl, {
+                const response = await fetch(target.toString(), {
                   headers: {
                     'Accept': 'application/json',
                     // UA مختصر فقط — الـ UA الكامل يفعّل حظر Kick الأمني (403)

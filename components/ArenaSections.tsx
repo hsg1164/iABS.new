@@ -373,14 +373,6 @@ const CHANNEL_URL = 'https://www.youtube.com/@ABS11';
 const INVITE_URL = 'https://discord.com/invite/64aggJ9yRA';
 const HKEY = 'iabs_dc_presence_v1';
 const AV = ['#ff6b6b', '#ffd23f', '#6bd6ff', '#b58cff', '#7dffb0', '#ffa24a'];
-const FALLBACK_CHANNELS: DcChannel[] = [
-    { id: 'abs-1', name: '🔊 | ABS 1', position: 1 },
-    { id: 'event-stage', name: '🎪 | Event Stage', position: 2 },
-    { id: 'waiting', name: '🕐 | Waiting', position: 3 },
-    { id: 'pull-me', name: '🔺 | Pull me', position: 4 },
-    { id: 'abs-3', name: '🔊 | ABS 3', position: 5 },
-    { id: 'abs-2', name: '🔊 | ABS 2', position: 6 },
-];
 interface ActivityPoint { t: number; v: number; }
 
 function readHistory(): ActivityPoint[] {
@@ -402,17 +394,6 @@ function pushHistory(v: number): ActivityPoint[] {
         localStorage.setItem(HKEY, JSON.stringify(pruned));
         return pruned;
     } catch { return [{ t: Date.now() - 60000, v }, { t: Date.now(), v }]; }
-}
-
-function demoActivity(current: number): ActivityPoint[] {
-    const now = Date.now();
-    const anchor = current > 0 ? current : 2200;
-    const phase = now / 30000;
-    return Array.from({ length: 25 }, (_, i) => {
-        const wave = 0.78 + Math.sin(i * 0.62 + phase * 0.08) * 0.13 + Math.sin(i * 1.7 + phase * 0.03) * 0.05;
-        const v = Math.max(0, Math.round(anchor * wave));
-        return { t: now - (24 - i) * 3600000, v: i === 24 && current > 0 ? current : v };
-    });
 }
 
 const Spark: React.FC<{ vals: ActivityPoint[] }> = ({ vals }) => {
@@ -477,8 +458,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
                 const j = await r.json();
                 if (dead || typeof j?.presence_count !== 'number') return;
                 setDc(j);
-                pushHistory(j.presence_count);
-                setHist(demoActivity(j.presence_count));
+                setHist(pushHistory(j.presence_count));
                 try {
                     const ir = await fetch(`${INVITE_URL}?with_counts=true&with_expiration=true`);
                     const ij = await ir.json();
@@ -530,8 +510,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
     const extra = Math.max(0, presence - squad.length);
     const dcBanner = dcMeta?.banner ? `https://cdn.discordapp.com/banners/${GUILD_ID}/${dcMeta.banner}.jpg?size=1024` : '';
     const dcIcon = dcMeta?.icon ? `https://cdn.discordapp.com/icons/${GUILD_ID}/${dcMeta.icon}.png?size=256` : 'favicon-192.png';
-    const liveChannels = (dc?.channels || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).slice(0, 6);
-    const dcChannels = liveChannels.length ? liveChannels : FALLBACK_CHANNELS;
+    const dcChannels = (dc?.channels || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).slice(0, 6);
     const subs = parts(stats.youtube || FALLBACK.youtube, true);
     const subsShort = `${Math.floor(subs.n)}${subs.s.replace('+', '')}`;
     const v = videos[sel];
@@ -601,7 +580,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
                     </div>
 
                     <div className="act cut">
-                        <h5>{ar ? 'نشاط السيرفر خلال 24 ساعة' : 'Server activity — last 24h'}<small>{ar ? 'تجريبي متحرك' : 'animated demo'}</small></h5>
+                        <h5>{ar ? 'نشاط السيرفر خلال 24 ساعة' : 'Server activity — last 24h'}</h5>
                         <Spark vals={hist.length ? hist : [{ t: Date.now() - 60000, v: presence }, { t: Date.now(), v: presence }]} />
                     </div>
 

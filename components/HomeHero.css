@@ -985,7 +985,8 @@
   .abshome .tl { justify-self: end; }
   .abshome .burger { display: grid; }
   .abshome .ar { display: none; }
-  .abshome .hero { grid-template-columns: 1fr; padding-top: 20px; }
+  .abshome .hero { grid-template-columns: minmax(0, 1fr); padding-top: 20px; }
+  .abshome .hero > * { min-width: 0; }
   .abshome .art { order: -1; left: 0; max-width: 400px; }
   .abshome .tx { justify-items: center; text-align: center; }
   .abshome .king svg { inset-inline-start: 50%; transform: translateX(-50%); }
