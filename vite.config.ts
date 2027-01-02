@@ -627,13 +627,13 @@ export default defineConfig(({ mode }) => {
                 } else if (platform === 'twitter') {
                   // FixTweet يجاوب 404 مؤقتة لحسابات سليمة — محاولات مع تأخير بسيط
                   let fx: { count: number; source: string } | null = null;
-                  for (let i = 0; i < 4 && !fx; i++) {
+                  for (let i = 0; i < 2 && !fx; i++) {
                     try {
                       const d: any = await jget(`https://api.fxtwitter.com/${HANDLES.twitter}`, UA_SHORT);
                       const n = parseCompact(d?.user?.followers);
                       if (n) fx = { count: n, source: 'fxtwitter' };
                     } catch {}
-                    if (!fx && i < 3) await new Promise(r => setTimeout(r, 700));
+                    if (!fx && i < 1) await new Promise(r => setTimeout(r, 500));
                   }
                   result = fx ?? await tryFirst([
                     async () => {
@@ -641,6 +641,15 @@ export default defineConfig(({ mode }) => {
                       const n = parseCompact(Array.isArray(d) ? d[0]?.followers_count : d?.followers_count);
                       if (!n) throw new Error('empty');
                       return { count: n, source: 'syndication' };
+                    },
+                    async () => {
+                      // vxTwitter behind Cloudflare — must use default fetch headers (no custom UA/Accept)
+                      const r = await fetch(`https://api.vxtwitter.com/${HANDLES.twitter}`);
+                      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                      const d: any = await r.json();
+                      const n = parseCompact(d?.followers_count);
+                      if (!n) throw new Error('empty');
+                      return { count: n, source: 'vxtwitter' };
                     },
                   ]);
                 } else if (platform === 'whatsapp') {

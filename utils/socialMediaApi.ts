@@ -1,28 +1,16 @@
-// Live social counters — 3-layer architecture per platform:
+// Live social counters — API only, no static fallback numbers.
 //   1) /api/social (server-side: Vercel Edge in prod, vite middleware in dev)
 //   2) Direct client fetch (CORS-open sources only)
-//   3) Verified static fallback (last confirmed live numbers, 2026-11-20)
-//
-// Verified live on 2026-11-20:
-//   TikTok @iabsq .... 80,143 (TokCount) | YouTube UC... 129,430 (Mixerno)
-//   X @iABSq ......... 77,835 (FixTweet) | Instagram @absq 27K (og:description)
-//   WhatsApp channel . 22K (channel page og:description)
+// If every source fails, the getter returns null so the UI shows a placeholder
+// instead of a saved/stale number.
 
 export interface SocialMediaStats {
-  instagram?: number;
-  tiktok?: number;
-  twitter?: number;
-  youtube?: number;
-  whatsapp?: number;
+  instagram?: number | null;
+  tiktok?: number | null;
+  twitter?: number | null;
+  youtube?: number | null;
+  whatsapp?: number | null;
 }
-
-export const FALLBACK = {
-  instagram: 27000, // og:description via Googlebot UA (verified 2026-11-20)
-  tiktok: 80143, // TokCount embedded stats (verified 2026-11-20)
-  twitter: 77835, // FixTweet (verified 2026-11-20)
-  youtube: 129430, // Mixerno (verified 2026-11-20)
-  whatsapp: 22000, // WhatsApp channel page (22K, verified 2026-11-20) — live via /api/social
-};
 
 const CACHE_KEY = 'iabs_social_cache_v1';
 export const SOCIAL_TTL_MS = 5 * 60 * 1000;
@@ -58,29 +46,35 @@ function num(v: unknown): number | null {
   return null;
 }
 
-export async function getInstagramFollowers(username = 'absq'): Promise<number> {
+export async function getInstagramFollowers(username = 'absq'): Promise<number | null> {
   void username;
-  return (await viaServerApi('instagram')) ?? FALLBACK.instagram;
+  return await viaServerApi('instagram');
 }
 
-export async function getTikTokFollowers(username = 'iabsq'): Promise<number> {
+export async function getTikTokFollowers(username = 'iabsq'): Promise<number | null> {
   void username;
-  return (await viaServerApi('tiktok')) ?? FALLBACK.tiktok;
+  return await viaServerApi('tiktok');
 }
 
-export async function getTwitterFollowers(username = 'iABSq'): Promise<number> {
+export async function getTwitterFollowers(username = 'iABSq'): Promise<number | null> {
   const via = await viaServerApi('twitter');
   if (via) return via;
-  // Layer 2 — FixTweet API (usually CORS-open)
+  // Layer 2a — FixTweet API (usually CORS-open)
   try {
     const d = await fetchJson(`https://api.fxtwitter.com/${username}`);
     const n = num(d?.user?.followers);
     if (n) return n;
   } catch {}
-  return FALLBACK.twitter;
+  // Layer 2b — vxTwitter API
+  try {
+    const d = await fetchJson(`https://api.vxtwitter.com/${username}`);
+    const n = num(d?.followers_count);
+    if (n) return n;
+  } catch {}
+  return null;
 }
 
-export async function getYouTubeSubscribers(channelId = 'UCdIM7MB-8G-FgE7ld3XAQ8w'): Promise<number> {
+export async function getYouTubeSubscribers(channelId = 'UCdIM7MB-8G-FgE7ld3XAQ8w'): Promise<number | null> {
   const via = await viaServerApi('youtube');
   if (via) return via;
   // Layer 2a — LemnosLife operational API (no key, CORS-open, mirrors YouTube statistics)
@@ -110,11 +104,11 @@ export async function getYouTubeSubscribers(channelId = 'UCdIM7MB-8G-FgE7ld3XAQ8
       if (n) return n;
     } catch {}
   }
-  return FALLBACK.youtube;
+  return null;
 }
 
-export async function getWhatsAppSubscribers(): Promise<number> {
-  return (await viaServerApi('whatsapp')) ?? FALLBACK.whatsapp;
+export async function getWhatsAppSubscribers(): Promise<number | null> {
+  return await viaServerApi('whatsapp');
 }
 
 export async function getAllSocialMediaStats(): Promise<SocialMediaStats> {
@@ -125,14 +119,14 @@ export async function getAllSocialMediaStats(): Promise<SocialMediaStats> {
     getYouTubeSubscribers('UCdIM7MB-8G-FgE7ld3XAQ8w'),
     getWhatsAppSubscribers(),
   ]);
-  const stats = { instagram, tiktok, twitter, youtube, whatsapp };
+  const stats: SocialMediaStats = { instagram, tiktok, twitter, youtube, whatsapp };
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), stats }));
   } catch {}
   return stats;
 }
 
-/** Instant paint from cache (if fresh), so numbers show before the live fetch lands. */
+/** Instant paint from cache — only fresh (≤ 5 min) live API values are trusted. */
 export function readSocialCache(): (SocialMediaStats & { _fresh: boolean }) | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);

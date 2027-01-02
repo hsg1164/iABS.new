@@ -22,7 +22,7 @@ import AbuSaadPhonePage from './components/AbuSaadPhonePage';
 // --- Constants (preserved) ---
 const DEFAULT_PROFILE_IMAGE = "favicon-192.png";
 import { kickFetch } from './utils/kickApi';
-import { getAllSocialMediaStats, formatFollowerCount, readSocialCache, SOCIAL_TTL_MS, FALLBACK } from './utils/socialMediaApi';
+import { getAllSocialMediaStats, formatFollowerCount, readSocialCache, SOCIAL_TTL_MS, SocialMediaStats } from './utils/socialMediaApi';
 
 const PC_BACKGROUND = "abs-bg.jpg";
 const MOBILE_BACKGROUND = "abs-bg-mobile.jpg";
@@ -57,7 +57,6 @@ const KICK_SOCIAL: SocialLink = {
     color: '',
     username: 'iABS',
     hex: '#53FC18',
-    followerCount: '121.1K',
     specialDetail: 'البث الأساسي والتفاعل المباشر'
 };
 
@@ -517,17 +516,10 @@ export default function App() {
     const [noSessionReport, setNoSessionReport] = useState(false);
     const [branding] = useState({ profileImage: DEFAULT_PROFILE_IMAGE, bannerImage: PC_BACKGROUND });
 
-    const [socialStats, setSocialStats] = useState<Record<string, string>>({
-        'KICK': '121.1K', 'Snapchat': '50K', 'Instagram': '21.3K', 'TikTok': '68.3K+',
-        'X': '68.6K', 'WhatsApp': formatFollowerCount(FALLBACK.whatsapp), 'Discord': '10.5K', 'YouTube': '110.1K+'
-    });
+    // كل الأعداد تجي من API فقط — لا توجد أرقام محفوظة أو احتياطية
+    const [socialStats, setSocialStats] = useState<Record<string, string>>({});
 
-    // الأعداد الخام الحية لأقسام الساحة — تبدأ بآخر قيم موثوقة وتتحدث من الـ API كل مرة
-    const [rawStats, setRawStats] = useState<ArenaStats>({
-        kick: 121100, tiktok: FALLBACK.tiktok, twitter: FALLBACK.twitter,
-        youtube: FALLBACK.youtube, instagram: FALLBACK.instagram,
-        discord: 10500, whatsapp: FALLBACK.whatsapp,
-    });
+    const [rawStats, setRawStats] = useState<ArenaStats>({});
 
     const [socials, setSocials] = useState<SocialLink[]>([]);
     const [lastSession, setLastSession] = useState<any>(null);
@@ -626,26 +618,29 @@ export default function App() {
 
     // Live social counters — dedicated 5-minute loop + instant cache paint (API-style)
     useEffect(() => {
-        const apply = (stats: { instagram?: number; tiktok?: number; twitter?: number; youtube?: number; whatsapp?: number }) => {
-            setSocialStats(prev => ({
-                ...prev,
-                'Instagram': formatFollowerCount(stats.instagram || 0),
-                'TikTok': formatFollowerCount(stats.tiktok || 0),
-                'X': formatFollowerCount(stats.twitter || 0),
-                'YouTube': formatFollowerCount(stats.youtube || 0),
-                'WhatsApp': formatFollowerCount(stats.whatsapp || FALLBACK.whatsapp),
-            }));
+        const apply = (stats: SocialMediaStats) => {
+            const live = (v?: number | null) => (typeof v === 'number' && v > 0 ? v : null);
+            const ig = live(stats.instagram), tt = live(stats.tiktok), x = live(stats.twitter), yt = live(stats.youtube), wa = live(stats.whatsapp);
+            setSocialStats(prev => {
+                const next = { ...prev };
+                if (ig) next['Instagram'] = formatFollowerCount(ig);
+                if (tt) next['TikTok'] = formatFollowerCount(tt);
+                if (x) next['X'] = formatFollowerCount(x);
+                if (yt) next['YouTube'] = formatFollowerCount(yt);
+                if (wa) next['WhatsApp'] = formatFollowerCount(wa);
+                return next;
+            });
             setRawStats(prev => ({
                 ...prev,
-                instagram: stats.instagram || prev.instagram,
-                tiktok: stats.tiktok || prev.tiktok,
-                twitter: stats.twitter || prev.twitter,
-                youtube: stats.youtube || prev.youtube,
-                whatsapp: stats.whatsapp || prev.whatsapp,
+                instagram: ig ?? prev.instagram,
+                tiktok: tt ?? prev.tiktok,
+                twitter: x ?? prev.twitter,
+                youtube: yt ?? prev.youtube,
+                whatsapp: wa ?? prev.whatsapp,
             }));
         };
         const cached = readSocialCache();
-        if (cached) apply(cached);
+        if (cached?._fresh) apply(cached);
         let dead = false;
         const refreshSocials = () => {
             getAllSocialMediaStats().then(stats => { if (!dead) apply(stats); }).catch(() => {});
@@ -690,7 +685,10 @@ export default function App() {
                 const r = await fetch('https://discord.com/api/v9/invites/64aggJ9yRA?with_counts=true');
                 const j = await r.json();
                 const n = j?.approximate_member_count;
-                if (!dead && typeof n === 'number' && n > 0) setRawStats(prev => ({ ...prev, discord: n }));
+                if (!dead && typeof n === 'number' && n > 0) {
+                    setRawStats(prev => ({ ...prev, discord: n }));
+                    setSocialStats(prev => ({ ...prev, Discord: formatFollowerCount(n) }));
+                }
             } catch { /* keep last */ }
         };
         loadMembers();
@@ -881,7 +879,7 @@ export default function App() {
                     <HomeHero
                         lang={lang}
                         isLive={streamInfo.isLive}
-                        followers={rawStats.kick}
+                        followers={rawStats.kick || 0}
                         visits={visitorCount}
                         platforms={socials.length || 8}
                         logo={branding.profileImage}

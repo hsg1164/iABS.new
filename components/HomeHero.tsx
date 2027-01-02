@@ -240,7 +240,7 @@ const HomeHero: React.FC<HomeHeroProps> = ({
   };
 
   const status = isLive ? t.live : t.off;
-  const followersText = formatK(followers);
+  const followersText = followers > 0 ? formatK(followers) : '—';
 
   const tickerItems = ar
     ? ['بث يومي مباشر', 'ملك القبول', 'مجتمع الأساطير', 'تفاعل لا يتوقف', 'جوائز ودروبـس', 'ألعاب وتحديات']
@@ -548,7 +548,7 @@ const HomeHero: React.FC<HomeHeroProps> = ({
                 <svg className="si" viewBox="0 0 24 24">
                   <path d="M4 3h5v6h2V7h2V5h2V3h5v5h-2v2h-2v4h2v2h2v5h-5v-2h-2v-2h-2v-2H9v6H4z" fill="currentColor" />
                 </svg>
-                <b><CountNum value={followers / 1000} decimals={1} suffix="K" /></b>
+                <b>{followers > 0 ? <CountNum value={followers / 1000} decimals={1} suffix="K" /> : '—'}</b>
                 <span>{t.s3}</span>
               </div>
             </div>

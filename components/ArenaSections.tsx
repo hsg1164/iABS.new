@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './ArenaSections.css';
 import { Language } from '../types';
-import { FALLBACK } from '../utils/socialMediaApi';
 
 /* ============================================================
    ABS Arena — «ساحة التواصل» + «مقر المجتمع»
@@ -242,7 +241,7 @@ export const SocialArena: React.FC<{ lang: Language; stats: ArenaStats; live?: A
 
             <div className="stats">
                 <Rv className="sm cut" delay={0}>
-                    <b><Num value={totP.n} d={totP.d} s={totP.s} /></b>
+                    <b>{TOT > 0 ? <Num value={totP.n} d={totP.d} s={totP.s} /> : '—'}</b>
                     <span>{ar ? <>إجمالي الجمهور<br />على كل المنصات</> : <>Total audience<br />across platforms</>}</span>
                 </Rv>
                 <Rv className="sm cut" delay={0.08}>
@@ -256,7 +255,7 @@ export const SocialArena: React.FC<{ lang: Language; stats: ArenaStats; live?: A
             </div>
 
             <div ref={share.ref} className={`share cut rv ${share.inView ? 'in' : ''}`}>
-                <h4>{ar ? 'حجم الجمهور على المنصات' : 'Audience share by platform'}<small>{ar ? `مجموع ${totP.n.toFixed(1)}${totP.s} (بدون سناب)` : `Total ${totP.n.toFixed(1)}${totP.s} (excl. Snapchat)`}</small></h4>
+                <h4>{ar ? 'حجم الجمهور على المنصات' : 'Audience share by platform'}<small>{TOT > 0 ? (ar ? `مجموع ${totP.n.toFixed(1)}${totP.s} (بدون سناب)` : `Total ${totP.n.toFixed(1)}${totP.s} (excl. Snapchat)`) : (ar ? 'يتم الجلب من المنصات…' : 'Fetching live counts…')}</small></h4>
                 <div className="sb">
                     {sorted.map(({ p, raw }) => (
                         <i key={p.id} data-p={p.id} title={p.nm} className={hl === p.id ? 'hl' : ''}
@@ -338,7 +337,7 @@ const ArenaCard: React.FC<{
                 )}
                 <div className="m">
                     <Ico k="user" />
-                    {pp ? <Num value={pp.n} d={pp.d} s={pp.s} /> : <span>{ar ? 'حصري' : 'Exclusive'}</span>}
+                    {pp ? <Num value={pp.n} d={pp.d} s={pp.s} /> : <span>{p.id === 'sc' ? (ar ? 'حصري' : 'Exclusive') : '—'}</span>}
                     {p.hero && <em>{ar ? 'متابع' : 'followers'}</em>}
                     {p.hero && (
                         <span className="vw s-live">
@@ -511,8 +510,9 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
     const dcBanner = dcMeta?.banner ? `https://cdn.discordapp.com/banners/${GUILD_ID}/${dcMeta.banner}.jpg?size=1024` : '';
     const dcIcon = dcMeta?.icon ? `https://cdn.discordapp.com/icons/${GUILD_ID}/${dcMeta.icon}.png?size=256` : 'favicon-192.png';
     const dcChannels = (dc?.channels || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).slice(0, 6);
-    const subs = parts(stats.youtube || FALLBACK.youtube, true);
-    const subsShort = `${Math.floor(subs.n)}${subs.s.replace('+', '')}`;
+    const ytSubs = Number(stats.youtube) > 0 ? Number(stats.youtube) : 0;
+    const subs = parts(ytSubs, true);
+    const subsShort = ytSubs > 0 ? `${Math.round(subs.n)}${subs.s.replace('+', '')}` : '';
     const v = videos[sel];
     const hues = [200, 350, 30];
 
@@ -543,7 +543,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
                             <strong dir="ltr">{dcMeta?.name || dc?.name || 'ABS COMMUNITY'}</strong>
                             <span>{ar ? 'مجتمع الأساطير والتواصل المباشر' : 'The legends community & live chat'}</span>
                         </div>
-                        <div className="dc-online"><i />{presence.toLocaleString('en')} {ar ? 'متصل الآن' : 'online now'}</div>
+                        <div className="dc-online"><i />{dc ? presence.toLocaleString('en') : '—'} {ar ? 'متصل الآن' : 'online now'}</div>
                     </div>
 
                     {dcChannels.length > 0 && (
@@ -600,7 +600,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
                             <p>{ar ? 'أرشيف البثوث وأجمل اللقطات' : 'VODs & best moments'}</p>
                         </div>
                         <div className="stat">
-                            <b><Num value={subs.n} d={subs.d} s={subs.s} /></b>
+                            <b>{ytSubs > 0 ? <Num value={subs.n} d={subs.d} s={subs.s} /> : '—'}</b>
                             <span>{ar ? 'مشترك' : 'subscribers'}</span>
                         </div>
                     </div>
@@ -634,7 +634,7 @@ export const CommunityHQ: React.FC<{ lang: Language; stats: ArenaStats; no?: str
 
                     <Cta pc="#ff2a2a" ic="yt" href={CHANNEL_URL}
                         t={ar ? 'اشترك الآن' : 'SUBSCRIBE NOW'}
-                        sub={ar ? `انضم لأكثر من ${subsShort} مشترك` : `Join ${subsShort}+ subscribers`} />
+                        sub={ytSubs > 0 ? (ar ? `انضم لأكثر من ${subsShort} مشترك` : `Join ${subsShort}+ subscribers`) : (ar ? 'تابع القناة على يوتيوب' : 'Follow the channel on YouTube')} />
                 </article>
             </div>
         </div>

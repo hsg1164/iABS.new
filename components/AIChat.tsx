@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Language } from '../types';
 import { supabase } from '../supabaseClient';
 import { fetchBotrixLeaderboard, buildChatPeopleContext } from '../utils/botrixApi';
+import { getAllSocialMediaStats, formatFollowerCount } from '../utils/socialMediaApi';
 
 interface AIChatProps {
   lang: Language;
@@ -39,16 +40,16 @@ const SYSTEM_PROMPT = `أنت "بوت أبو سعد" — المساعد الذك
 - للتواصل التجاري: ABSX84@gmail.com | +966 550 348 751
 - قطة أبو سعد اسمها "نمة" [emote:6219784:نمة] — إذا سألك أحد عنها اذكر اسمها مع الإيموجي الخاص بها.
 
-## حسابات التواصل (أرقام دقيقة - لا تخترع أرقام!):
-- Kick: 127K متابع | https://kick.com/iABS
-- Snapchat: 50K متابع | https://www.snapchat.com/@iabsq
-- X (تويتر): 57.2K متابع | https://x.com/iABSq
-- YouTube: 100K مشترك | https://www.youtube.com/channel/UCdIM7MB-8G-FgE7ld3XAQ8w
-- TikTok: 42.3K متابع | https://www.tiktok.com/@iabsq
-- Instagram: 21.3K متابع | https://www.instagram.com/absq/
-- Discord: 10.5K عضو | https://discord.com/invite/64aggJ9yRA
-- WhatsApp: 16K متابع | https://www.whatsapp.com/channel/0029VadbqYx5Ui2eInkr7v2E
-- المجموع التقريبي: 424.5K+ متابع على جميع المنصات
+## حسابات التواصل (روابط فقط — لا تخترع أرقام متابعين!):
+- Kick: https://kick.com/iABS
+- Snapchat: https://www.snapchat.com/@iabsq
+- X (تويتر): https://x.com/iABSq
+- YouTube: https://www.youtube.com/channel/UCdIM7MB-8G-FgE7ld3XAQ8w
+- TikTok: https://www.tiktok.com/@iabsq
+- Instagram: https://www.instagram.com/absq/
+- Discord: https://discord.com/invite/64aggJ9yRA
+- WhatsApp: https://www.whatsapp.com/channel/0029VadbqYx5Ui2eInkr7v2E
+- أعداد المتابعين الحية تُجلب من API في قسم «ساحة التواصل» بالموقع. لا تذكر أي رقم متابعين من عندك؛ إذا سُئلت عن العدد وجّه السائل إلى قسم «ساحة التواصل».
 
 ## المحتوى:
 - GTA V / FiveM (MT RP)، Just Chatting، ألعاب تنويعية (رعب، أمونق اس)، سينما كورة و UFC
@@ -94,19 +95,36 @@ inormal, yousef1098, ireim, shaddoh, sipdai, maryamqa, imiro97, iali5, lena81l, 
 
 ## روابط السوشال (مهم جداً جداً!):
 عندما يسألك المستخدم عن عدد المتابعين أو حساباته، **يجب عليك إجبارياً** الرد باستخدام هذه الأزرار (انسخها وضعها في ردك، لا تكتبها كنص عادي أبداً):
-[social:Kick:127K:https://kick.com/iABS]
-[social:Snapchat:50K:https://www.snapchat.com/@iabsq]
-[social:X:57.2K:https://x.com/iABSq]
-[social:YouTube:100K:https://www.youtube.com/channel/UCdIM7MB-8G-FgE7ld3XAQ8w]
-[social:TikTok:42.3K:https://www.tiktok.com/@iabsq]
-[social:Instagram:21.3K:https://www.instagram.com/absq/]
-[social:Discord:10.5K:https://discord.com/invite/64aggJ9yRA]
-[social:WhatsApp:16K:https://www.whatsapp.com/channel/0029VadbqYx5Ui2eInkr7v2E]
+__SOCIAL_LINKS__
 
 ## تنسيق النص:
 - **كلمة** = عريض
 - *كلمة* = مائل
 - اترك مسافة حول الكلمات الإنجليزية`.trim();
+
+// أزرار السوشال بأرقام حية من API فقط — أي منصة يفشل جلب عددها لا تُعرض بزر برقم
+const buildSocialLinksBlock = async (): Promise<string> => {
+const [statsRes, kickRes, dcRes] = await Promise.allSettled([
+  getAllSocialMediaStats(),
+  fetch('/api/kick?endpoint=' + encodeURIComponent('https://kick.com/api/v2/channels/iabs')).then(r => r.json()),
+  fetch('https://discord.com/api/v9/invites/64aggJ9yRA?with_counts=true').then(r => r.json()),
+]);
+const s = statsRes.status === 'fulfilled' && statsRes.value ? statsRes.value : {};
+const kick = kickRes.status === 'fulfilled' ? Number(kickRes.value?.followers_count) : NaN;
+const dc = dcRes.status === 'fulfilled' ? Number(dcRes.value?.approximate_member_count) : NaN;
+const fmt = (n?: number | null) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? formatFollowerCount(n) : '');
+const rows: [string, string, string][] = [
+  ['Kick', fmt(kick), 'https://kick.com/iABS'],
+  ['Snapchat', '—', 'https://www.snapchat.com/@iabsq'],
+  ['X', fmt(s.twitter), 'https://x.com/iABSq'],
+  ['YouTube', fmt(s.youtube), 'https://www.youtube.com/channel/UCdIM7MB-8G-FgE7ld3XAQ8w'],
+  ['TikTok', fmt(s.tiktok), 'https://www.tiktok.com/@iabsq'],
+  ['Instagram', fmt(s.instagram), 'https://www.instagram.com/absq/'],
+  ['Discord', fmt(dc), 'https://discord.com/invite/64aggJ9yRA'],
+  ['WhatsApp', fmt(s.whatsapp), 'https://www.whatsapp.com/channel/0029VadbqYx5Ui2eInkr7v2E'],
+];
+return rows.filter(r => r[1] !== '').map(r => `[social:${r[0]}:${r[1]}:${r[2]}]`).join('\n');
+};
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
@@ -166,7 +184,7 @@ const renderFormattedText = (text: string) => {
           </span>
           <div className="flex flex-col leading-tight">
             <span className="text-[11px] font-black tracking-wide" style={{ color: platform?.color || '#FF2D2D' }}>{sname}</span>
-            <span className="text-[9px] text-white/50">{scount} متابع</span>
+            <span className="text-[9px] text-white/50">{scount && scount !== '—' ? `${scount} متابع` : 'رابط الحساب'}</span>
           </div>
           <svg className="w-3.5 h-3.5 ml-auto opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -424,7 +442,8 @@ export const AIChat: React.FC<AIChatProps> = ({ lang, streamerInfo }) => {
         botrixCtx = buildChatPeopleContext(text, board, lang === 'en' ? 'en' : 'ar');
       } catch {}
 
-      const systemContent = SYSTEM_PROMPT + botrixCtx + `\n\n📌 قاعدة الاستعلام عن الساعات: إذا سألك أي شخص عن "ساعاته" أو "نقاطه" وهو لم يذكر اسمه بعد، اسأله أولاً بلطف: "ما هو اسمك في الكيك لأتمكن من البحث؟" ولا تخترع له أي أرقام. أما إذا ذكر اسمه ووجدته في البيانات، فأعطه أرقامه الحقيقية مع تعليق ودود ومشجع.`;
+      const socialBlock = await buildSocialLinksBlock().catch(() => '');
+      const systemContent = SYSTEM_PROMPT.replace('__SOCIAL_LINKS__', socialBlock) + botrixCtx + `\n\n📌 قاعدة الاستعلام عن الساعات: إذا سألك أي شخص عن "ساعاته" أو "نقاطه" وهو لم يذكر اسمه بعد، اسأله أولاً بلطف: "ما هو اسمك في الكيك لأتمكن من البحث؟" ولا تخترع له أي أرقام. أما إذا ذكر اسمه ووجدته في البيانات، فأعطه أرقامه الحقيقية مع تعليق ودود ومشجع.`;
 
       const payloadMessages = [
         { role: 'system', content: systemContent },

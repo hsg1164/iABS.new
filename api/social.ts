@@ -119,13 +119,13 @@ async function getYouTube(): Promise<{ count: number; source: string }> {
 async function getTwitter(): Promise<{ count: number; source: string }> {
   // 1) FixTweet — exact followers. Full Chrome UAs get bogus 404s; short UA works,
   //    but the service answers transient 404s for valid handles — retry with backoff.
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 2; i++) {
     try {
       const d = await fetchJson(`https://api.fxtwitter.com/${HANDLES.twitter}`, 9000, UA_SHORT);
       const n = parseCompact(d?.user?.followers);
       if (n) return { count: n, source: 'fxtwitter' };
     } catch {}
-    if (i < 3) await new Promise(r => setTimeout(r, 700));
+    if (i < 1) await new Promise(r => setTimeout(r, 500));
   }
   // 2) X syndication endpoint
   try {
@@ -134,6 +134,15 @@ async function getTwitter(): Promise<{ count: number; source: string }> {
     );
     const n = parseCompact(Array.isArray(d) ? d[0]?.followers_count : d?.followers_count);
     if (n) return { count: n, source: 'syndication' };
+  } catch {}
+  // 3) vxTwitter API — exact followers (behind Cloudflare: must use default fetch headers, no custom UA/Accept)
+  try {
+    const r = await fetch(`https://api.vxtwitter.com/${HANDLES.twitter}`);
+    if (r.ok) {
+      const d: any = await r.json();
+      const n = parseCompact(d?.followers_count);
+      if (n) return { count: n, source: 'vxtwitter' };
+    }
   } catch {}
   throw new Error('twitter: all sources failed');
 }
