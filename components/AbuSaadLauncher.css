@@ -618,13 +618,74 @@
     will-change: transform;
 }
 
-.asl-phone img {
+/* device frame (titanium rim + black bezel) built in CSS around a clean screen capture */
+.asl-device {
+    position: relative;
+    z-index: 1;
+    padding: 2.9%;
+    border-radius: 15% / 7.15%;
+    background: linear-gradient(148deg, #80858e 0%, #2e3036 11%, #111215 28%, #27292e 46%, #0b0c0e 64%, #383b41 82%, #6d727b 100%);
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, .9),
+        0 0 0 2px rgba(255, 255, 255, .06),
+        0 28px 44px -18px rgba(0, 0, 0, .82),
+        0 0 34px rgba(10, 132, 255, .24),
+        inset 0 1px 1px rgba(255, 255, 255, .26);
+}
+
+.asl-device::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(124deg, rgba(255, 255, 255, .18) 0%, transparent 20%, transparent 76%, rgba(255, 255, 255, .1) 100%);
+    mix-blend-mode: screen;
+}
+
+.asl-screen {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12.1% / 5.8%;
+    background: #000;
+    aspect-ratio: 468 / 1013;
+    box-shadow: 0 0 0 2px #05060a, inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+.asl-screen img {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
     user-select: none;
     pointer-events: none;
-    filter: drop-shadow(0 30px 34px rgba(0, 0, 0, .62)) drop-shadow(0 0 30px rgba(10, 132, 255, .24));
+}
+
+/* side buttons */
+.asl-side {
+    position: absolute;
+    z-index: 0;
+    width: 3px;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+
+.asl-side-l {
+    left: -2px;
+    top: 16.5%;
+    height: 34%;
+    background: linear-gradient(180deg,
+            #6c717a 0 11%, transparent 11% 17%,
+            #5b5f67 17% 24%, #23252a 30%, #3b3e44 43%, transparent 43% 50%,
+            #5b5f67 50% 57%, #23252a 63%, #3b3e44 79%, transparent 79%);
+}
+
+.asl-side-r {
+    right: -2px;
+    top: 24%;
+    height: 23%;
+    background: linear-gradient(180deg, #5b5f67 0 10%, #23252a 45%, #3b3e44 82%, #5b5f67 100%);
 }
 
 .asl-float {

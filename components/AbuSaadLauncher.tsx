@@ -183,7 +183,13 @@ const AbuSaadLauncher: React.FC<Props> = ({ lang, onOpen }) => {
                             <span className="asl-visual-glow" />
 
                             <div className="asl-phone">
-                                <img src="/abu-saad/phone-home-preview.png" alt="" width={414} height={868} loading="lazy" decoding="async" draggable={false} />
+                                <span className="asl-side asl-side-l" aria-hidden="true" />
+                                <span className="asl-side asl-side-r" aria-hidden="true" />
+                                <div className="asl-device">
+                                    <div className="asl-screen">
+                                        <img src="/abu-saad/phone-home-preview.png" alt="" width={468} height={1013} loading="lazy" decoding="async" draggable={false} />
+                                    </div>
+                                </div>
                             </div>
 
                             <div className="asl-float asl-float-chat">
