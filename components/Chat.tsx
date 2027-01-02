@@ -5,6 +5,7 @@ import { chatService } from '../services/chatService';
 interface ChatWidgetProps {
   lang: Language;
   isDemo?: boolean;
+  channelSlug?: string;
 }
 
 // --- Icons for Badges ---
@@ -35,7 +36,8 @@ const VipBadge = () => (
 
 const INITIAL_MESSAGES: ChatMessage[] = [];
 
-export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo }) => {
+export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo, channelSlug = 'iabs' }) => {
+  const chatChannel = (channelSlug || 'iabs').trim().toLowerCase();
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [isConnected, setIsConnected] = useState(false);
   const [connectionError, setConnectionError] = useState(false);
@@ -78,8 +80,9 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo }) => {
       setStatusText(details || '');
     });
 
-    // 4. Connect to iABS channel
-    chatService.connect('iabs');
+    // 4. Connect to the active Kick channel
+    setMessages([]);
+    chatService.connect(chatChannel);
 
     // 5. Cleanup
     return () => {
@@ -88,7 +91,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo }) => {
       unbindStatus();
       chatService.disconnect();
     };
-  }, []);
+  }, [chatChannel]);
 
   // Auto-scroll — locked inside the box only, instant (no smooth freeze on flood)
   const handleScroll = () => {
@@ -201,7 +204,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo }) => {
           </div>
           {connectionError ? (
             <button
-              onClick={() => chatService.connect('iabs')}
+              onClick={() => chatService.connect(chatChannel)}
               className="shrink-0 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-white/70 hover:text-white transition-colors text-xs font-black flex items-center gap-1.5"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -209,7 +212,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo }) => {
             </button>
           ) : (
             <a
-              href="https://kick.com/iabs/chatroom"
+              href={`https://kick.com/${chatChannel}/chatroom`}
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 w-9 h-9 rounded-xl bg-white/[0.05] border border-white/10 text-white/50 hover:text-white hover:border-[#FF2D2D]/50 hover:bg-[#FF2D2D]/10 transition-all flex items-center justify-center"
@@ -285,7 +288,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ lang, isDemo }) => {
       {/* --- Beautiful bottom action bar --- */}
       <div className="shrink-0 z-20 p-3 bg-gradient-to-t from-black/60 to-transparent border-t border-white/[0.06]">
         <a
-          href="https://kick.com/iabs"
+          href={`https://kick.com/${chatChannel}`}
           target="_blank"
           rel="noopener noreferrer"
           className="group relative flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-gradient-to-b from-[#ff4d4d] to-[#e01f1f] text-black font-black text-[13px] shadow-[0_10px_28px_-8px_rgba(255,45,45,0.7)] hover:brightness-110 hover:-translate-y-px active:translate-y-0 active:scale-[0.99] transition-all overflow-hidden"

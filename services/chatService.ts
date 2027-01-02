@@ -43,8 +43,9 @@ class ChatService {
       return parseInt(cachedId);
     }
 
-    // 3. Fetch from Proxies
+    // 3. Fetch from Proxies (our own /api/kick proxy first — works for any channel)
     const proxies = [
+      `/api/kick?endpoint=${encodeURIComponent(`https://kick.com/api/v2/channels/${slug}`)}`,
       `https://kick.com/api/v1/channels/${slug}`, // Direct (if CORS allows or via extension)
       `https://api.allorigins.win/get?url=${encodeURIComponent(`https://kick.com/api/v2/channels/${slug}`)}`,
       `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(`https://kick.com/api/v2/channels/${slug}`)}`
@@ -69,7 +70,6 @@ class ChatService {
 
           let foundId = null;
           if (data?.chatroom?.id) foundId = data.chatroom.id;
-          else if (data?.id) foundId = data.id;
 
           if (foundId) {
             console.log(`[ChatService] ✅ Found ID: ${foundId}`);

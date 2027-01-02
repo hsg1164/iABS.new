@@ -92,22 +92,6 @@
 }
 .abshome .rv.in { opacity: 1; transform: none; }
 
-/* ---------- HUD ---------- */
-.abshome .hud {
-  position: fixed;
-  top: 5px;
-  inset-inline-end: 14px;
-  z-index: 70;
-  font: 700 11px var(--fh);
-  color: var(--mute);
-  display: flex;
-  gap: 9px;
-  direction: ltr;
-  pointer-events: none;
-}
-.abshome .hud b { color: var(--bone); }
-.abshome .hud i { opacity: .4; font-style: normal; }
-
 /* ===== HEADER ===== */
 .abshome .nav {
   position: fixed;
@@ -986,7 +970,6 @@
   .abshome .links a { padding: 10px 12px; font-size: 14px; }
   .abshome .links a svg { display: none; }
   .abshome .st { display: none; }
-  .abshome .hud { display: none; }
   .abshome .tiles { grid-template-columns: repeat(2, 1fr); gap: 20px; }
   .abshome .tile { aspect-ratio: 1; }
   .abshome .tile .gn { font-size: 80px; top: 16px; inset-inline-start: 16px; }

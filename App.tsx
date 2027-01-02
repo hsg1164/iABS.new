@@ -31,6 +31,20 @@ const PC_BACKGROUND = "abs-bg.jpg";
 const MOBILE_BACKGROUND = "abs-bg-mobile.jpg";
 const CHANNEL_SLUG = 'iabs';
 
+/* وضع التجربة (اختياري عبر الرابط): ?demo=firas أو ?demo=<slug> — لا يغيّر الوضع الافتراضي */
+const getDemoChannel = (): string | null => {
+    if (typeof window === 'undefined') return null;
+    try {
+        const raw = (new URLSearchParams(window.location.search).get('demo') || '').trim().toLowerCase();
+        if (!raw) return null;
+        if (raw === 'firas' || raw === '1' || raw === 'true') return 'vfiras3';
+        if (/^[a-z0-9_]{2,30}$/.test(raw)) return raw;
+    } catch { /* ignore */ }
+    return null;
+};
+const DEMO_CHANNEL = getDemoChannel();
+const STREAM_CHANNEL = DEMO_CHANNEL || CHANNEL_SLUG;
+
 const createSocialLink = (key: string, value: string, followerCount?: string, specialDetail?: string): SocialLink | null => {
     if (!value) return null;
     const handle = value.replace(/^https?:\/\/(www\.)?(twitter|x|instagram|youtube|discord|tiktok|facebook|snapchat|whatsapp)\.com\//i, '')
@@ -707,18 +721,30 @@ export default function App() {
 
     const fetchKickStatus = useCallback(async () => {
         try {
-            // الثلاث طلبات مع بعض بدل ما تكون متتابعة
-            const [channelData, videosRawData, clipsRawData] = await Promise.all([
+            // الثلاث طلبات مع بعض بدل ما تكون متتابعة (+ قناة التجربة إن وُجدت)
+            const [channelData, videosRawData, clipsRawData, demoChannelData] = await Promise.all([
                 kickFetch(`https://kick.com/api/v2/channels/${CHANNEL_SLUG}`, true),
                 kickFetch(`https://kick.com/api/v2/channels/${CHANNEL_SLUG}/videos`, true),
                 kickFetch(`https://kick.com/api/v2/channels/${CHANNEL_SLUG}/clips?limit=5`, true),
+                DEMO_CHANNEL ? kickFetch(`https://kick.com/api/v2/channels/${DEMO_CHANNEL}`, true) : Promise.resolve(null),
             ]);
 
             const data = channelData;
             if (data) {
                 const livestreamData = data.livestream || data.live_stream;
                 const isLive = livestreamData && (livestreamData.is_live === true || livestreamData.is_live === 1);
-                if (isLive) {
+                if (DEMO_CHANNEL) {
+                    /* التجربة: نعرض قناة Firas دائماً ضمن أقسام البث (حتى لو أوفلاين) */
+                    const dl = demoChannelData?.livestream || demoChannelData?.live_stream;
+                    const demoName = demoChannelData?.user?.username || demoChannelData?.slug || DEMO_CHANNEL;
+                    setStreamInfo({
+                        isLive: true,
+                        viewers: Number(dl?.viewer_count) || 0,
+                        title: dl?.session_title || dl?.title || `بث ${demoName} (تجربة)`,
+                        category: dl?.categories?.[0]?.name || 'Just Chatting',
+                        tags: Array.isArray(dl?.tags) ? dl.tags.map((tg: any) => tg.name || tg) : ['تجربة']
+                    });
+                } else if (isLive) {
                     setStreamInfo({
                         isLive: true,
                         viewers: livestreamData.viewer_count || 0,
@@ -898,12 +924,17 @@ export default function App() {
                                             <span className="inline-flex items-center gap-1.5 text-[10px] font-black px-3 py-1.5 rounded-full bg-[#FF2D2D] text-black tracking-[0.18em] shadow-[0_0_18px_rgba(255,45,45,0.6)]">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />LIVE
                                             </span>
+                                            {DEMO_CHANNEL && (
+                                                <span className="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-1.5 rounded-full bg-[#53FC18]/15 border border-[#53FC18]/40 text-[#53FC18]">
+                                                    وضع التجربة
+                                                </span>
+                                            )}
                                             <span className="inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-white/75" dir="ltr">
                                                 <svg className="w-3.5 h-3.5 text-[#53FC18]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                                 {streamInfo.viewers.toLocaleString()}
                                             </span>
                                             <span className="hidden sm:inline text-[11px] font-bold text-white/40 truncate flex-1">{displayCategory}</span>
-                                            <a href="https://kick.com/iabs" target="_blank" rel="noopener noreferrer"
+                                            <a href={`https://kick.com/${STREAM_CHANNEL}`} target="_blank" rel="noopener noreferrer"
                                                 className="ms-auto inline-flex items-center gap-1.5 text-[11px] font-black px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-white/80 hover:text-white hover:border-[#53FC18]/50 hover:bg-[#53FC18]/10 transition-all shrink-0">
                                                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                                                 Kick
@@ -913,7 +944,7 @@ export default function App() {
                                             <div className="flex-1 min-w-0 min-h-0 p-3 md:p-4 flex flex-col">
                                                 <div className="relative rounded-2xl p-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent shrink-0">
                                                     <div className="aspect-video rounded-2xl overflow-hidden bg-black">
-                                                        <StreamPlayer lang={lang} isLive={streamInfo.isLive} viewers={streamInfo.viewers} channelSlug={CHANNEL_SLUG} poster={branding.bannerImage} />
+                                                        <StreamPlayer lang={lang} isLive={streamInfo.isLive} viewers={streamInfo.viewers} channelSlug={STREAM_CHANNEL} poster={branding.bannerImage} />
                                                     </div>
                                                     {/* floating LIVE chip over video */}
                                                     <div className="absolute top-4 start-4 flex items-center gap-2 pointer-events-none">
@@ -929,7 +960,7 @@ export default function App() {
                                                             <p className="text-sm text-white/50 font-bold mt-1.5 flex items-center gap-1.5"><span className="text-[#FF2D2D]">i</span><span className="text-white">ABS</span> <span className="text-white/25 mx-1">•</span> {displayCategory}</p>
                                                         </div>
                                                         <div className="flex items-center gap-2 shrink-0">
-                                                            <a href="https://kick.com/iabs" target="_blank" rel="noopener noreferrer"
+                                                            <a href={`https://kick.com/${STREAM_CHANNEL}`} target="_blank" rel="noopener noreferrer"
                                                                 className="btn-arena hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-b from-[#ff4d4d] to-[#FF2D2D] text-black text-[13px] font-black shadow-[0_0_28px_rgba(255,45,45,0.45)]">
                                                                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
                                                                 {t.watchLive}
@@ -951,7 +982,7 @@ export default function App() {
                                             <div className="w-full xl:w-[370px] shrink-0 p-3 md:p-4 xl:ps-0 flex flex-col min-h-0 xl:h-full">
                                                 <div className="h-[480px] md:h-[540px] xl:h-full xl:flex-1 xl:min-h-0 shrink-0 rounded-2xl overflow-hidden border border-white/10 bg-[#0b0d0f] shadow-[0_20px_60px_rgba(0,0,0,0.5)] flex flex-col min-h-0">
                                                     <Suspense fallback={<div className="h-full w-full animate-pulse bg-white/[0.02]" />}>
-                                                        <ChatWidget lang={lang} isDemo={false} />
+                                                        <ChatWidget lang={lang} isDemo={false} channelSlug={STREAM_CHANNEL} />
                                                     </Suspense>
                                                 </div>
                                             </div>

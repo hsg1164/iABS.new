@@ -209,8 +209,6 @@ const HomeHero: React.FC<HomeHeroProps> = ({
   const ar = lang === 'ar';
   const rootRef = useRef<HTMLDivElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
-  const fpsRef = useRef<HTMLElement>(null);
-  const latRef = useRef<HTMLElement>(null);
   const toastTimer = useRef(0);
 
   const [ind, setInd] = useState({ left: 0, width: 0, on: false });
@@ -285,45 +283,6 @@ const HomeHero: React.FC<HomeHeroProps> = ({
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
-  /* Measure frame rate only while the visitor is scrolling. An always-on RAF
-     loop needlessly kept every device awake, even when the page was idle. */
-  useEffect(() => {
-    let raf = 0;
-    let stopTimer = 0;
-    let frames = 0;
-    let startedAt = 0;
-    const frame = (t: number) => {
-      if (!startedAt) startedAt = t;
-      frames += 1;
-      raf = requestAnimationFrame(frame);
-    };
-    const onScroll = () => {
-      if (document.visibilityState !== 'visible') return;
-      if (!raf) {
-        frames = 0;
-        startedAt = 0;
-        raf = requestAnimationFrame(frame);
-      }
-      window.clearTimeout(stopTimer);
-      stopTimer = window.setTimeout(() => {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        if (startedAt && fpsRef.current) {
-          const elapsed = performance.now() - startedAt;
-          fpsRef.current.textContent = String(Math.round((frames * 1000) / elapsed));
-        }
-      }, 650);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    const c = (navigator as unknown as { connection?: { rtt?: number } }).connection;
-    if (c?.rtt && latRef.current) latRef.current.textContent = `${c.rtt}ms`;
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.clearTimeout(stopTimer);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   const moveInd = (el?: HTMLElement | null) => {
     if (!el) {
       setInd((v) => ({ ...v, on: false }));
@@ -373,15 +332,6 @@ const HomeHero: React.FC<HomeHeroProps> = ({
     <div className="abshome" ref={rootRef}>
       <div className="bg-fixed overlay" />
       <div className="zoom">
-        <div className="hud" aria-hidden="true">
-        <span>FPS <b ref={fpsRef}>--</b></span>
-        <i>|</i>
-        <span>GPU <b>—</b></span>
-        <i>|</i>
-        <span>CPU <b>—</b></span>
-        <i>|</i>
-        <span>LAT <b ref={latRef}>—</b></span>
-      </div>
 
       {/* ===== NAV ===== */}
       {false && <header className="nav">
