@@ -528,6 +528,7 @@ export default function App() {
         const p = window.location.pathname.replace(/\/+$/, '');
         return p === '/phone' || window.location.hash === '#/phone';
     });
+    const [noSessionReport, setNoSessionReport] = useState(false);
     const [branding] = useState({ profileImage: DEFAULT_PROFILE_IMAGE, bannerImage: PC_BACKGROUND });
 
     const [socialStats, setSocialStats] = useState<Record<string, string>>({
@@ -884,7 +885,9 @@ export default function App() {
     const nSupporters = nSupport + 1;         // Top Supporters (inside SupportSection)
     const nModerators = nSupporters + 1;      // Elite Workforce
     const nSession = nModerators + 1;         // Last Session (offline only)
-    const nStats = nModerators + (streamInfo.isLive ? 1 : 2); // 07 in both modes
+    // If the offline Last Session section has no videos and is removed automatically,
+    // the stats sections shift up by one so numbering stays gap-free.
+    const nStats = nModerators + ((streamInfo.isLive || noSessionReport) ? 1 : 2);
 
     return (
         <div id="home" className={`grain relative min-h-screen w-full overflow-x-hidden ${lang === 'ar' ? 'font-arabic' : 'font-sans'}`}>
@@ -1068,10 +1071,10 @@ export default function App() {
 
                         {/* ===== LAST SESSION ===== */}
                         {!streamInfo.isLive && (
-                            <section className="pt-12 md:pt-16">
+                            <section className="pt-12 md:pt-16" style={noSessionReport ? { display: 'none' } : undefined}>
                                 <Suspense fallback={<div className="min-h-[420px]" />}>
                                     <DeferredMount minHeight={420}>
-                                        <SessionReport lang={lang} no={sectionNo(nSession)} />
+                                        <SessionReport lang={lang} no={sectionNo(nSession)} onEmpty={setNoSessionReport} />
                                     </DeferredMount>
                                 </Suspense>
                             </section>

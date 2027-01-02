@@ -755,7 +755,7 @@ const Th: React.FC<{ h: number; thumb?: string; badges?: React.ReactNode; onPlay
 );
 
 /* ============================================================ */
-const SessionReport: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '06' }) => {
+const SessionReport: React.FC<{ lang: Language; no?: string; onEmpty?: (empty: boolean) => void }> = ({ lang, no = '06', onEmpty }) => {
     const L = useCallback((ar: string, en: string) => lang === 'ar' ? ar : en, [lang]);
     const rootRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -803,8 +803,10 @@ const SessionReport: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '
             kickFetch('https://kick.com/api/v2/channels/iabs/videos'),
             kickFetch('https://kick.com/api/v2/channels/iabs/clips'),
         ]);
-        if (vr) setVods(mapSess(vr));
-        if (cr) setClips(mapClips(cr));
+        // Treat a failed response as an empty list so the section can hide
+        // cleanly instead of staying on a loading skeleton forever.
+        setVods(vr ? mapSess(vr) : []);
+        setClips(cr ? mapClips(cr) : []);
         if (!vr && !cr) setFailed(true); else setFailed(false);
     }, []);
     useEffect(() => {
@@ -818,6 +820,14 @@ const SessionReport: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '
     const sessions = useMemo(() => V.slice(0, 4), [vods]);
     const ci = Math.min(cur, Math.max(sessions.length - 1, 0));
     const s = sessions[ci];
+
+    /* Tell the parent when there is no session/video to show, so the whole
+       section can be removed automatically instead of showing an error box. */
+    useEffect(() => {
+        if (failed) { onEmpty?.(true); return; }
+        if (vods === null || clips === null) return;
+        onEmpty?.(!s);
+    }, [failed, vods, clips, s, onEmpty]);
 
     /* session clips in stream-time order (real moment when available) */
     const sessClips = useMemo(() => {
@@ -951,15 +961,8 @@ const SessionReport: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '
         );
     }
     if (!s) {
-        return (
-            <div className="absr">
-                <div className="empty">
-                    {L('تعذّر تحميل تقرير الجلسات من Kick.', 'Could not load the session report from Kick.')}
-                    <div style={{ marginTop: 14 }}><button className="sbtn" onClick={load}><Ico k="back" />{L('إعادة المحاولة', 'Retry')}</button></div>
-                </div>
-                {portal}
-            </div>
-        );
+        /* No sessions/VODs: hide the section completely (parent removes its wrapper). */
+        return null;
     }
 
     const maxVph = Math.max(...sessions.map(vphOf), 1);
