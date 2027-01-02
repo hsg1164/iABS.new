@@ -80,7 +80,8 @@ export const ContactsApp: React.FC<ScreenProps> = () => {
         toast.show(c.fav ? 'تمت الإزالة من المفضلة' : 'تمت الإضافة إلى المفضلة ★');
     };
     const del = (c: Contact) => { setContacts(cs => cs.filter(x => x.id !== c.id)); setDetailId(null); toast.show('تم حذف جهة الاتصال'); };
-    const startCall = (c: Contact) => { setCallSec(0); setCall({ c, state: 'calling', sec: 0 }); };
+    // لا يوجد رصيد: المكالمات معطّلة ولا يمكن بدء أي اتصال من جهات الاتصال
+    const startCall = (_c: Contact) => { toast.show('لا يوجد رصيد كافٍ لإجراء المكالمات'); };
     const fmtSec = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
     /* ---------------- CALL OVERLAY ---------------- */
@@ -125,12 +126,12 @@ export const ContactsApp: React.FC<ScreenProps> = () => {
                     </div>
                     <div className="p5ct-quick">
                         <button type="button" onClick={() => { navigator.clipboard?.writeText(c.phone).catch(() => { }); toast.show('تم نسخ الرقم ✓'); }}><span><Ico n="message" s={20} /></span>رسالة</button>
-                        <button type="button" className="main" onClick={() => startCall(c)}><span><Ico n="phone" s={20} /></span>اتصال</button>
+                        <button type="button" className="main is-nobalance" onClick={() => startCall(c)}><span><Ico n="phone" s={20} /></span>اتصال</button>
                         <button type="button" onClick={() => toast.show(`مراسلة: ${c.email || 'لا يوجد بريد'}`)}><span><Ico n="mail" s={20} /></span>بريد</button>
                         <button type="button" onClick={() => toast.show('مكالمة فيديو عبر FaceTime')}><span><Ico n="video" s={20} /></span>فيديو</button>
                     </div>
                     <div className="p5ct-group">
-                        <div className="p5ct-grow"><small>الهاتف</small><b dir="ltr">{c.phone}</b><button type="button" onClick={() => startCall(c)} aria-label="اتصال"><Ico n="phone" s={17} /></button></div>
+                        <div className="p5ct-grow"><small>الهاتف</small><b dir="ltr">{c.phone}</b><button type="button" className="is-nobalance" onClick={() => startCall(c)} aria-label="اتصال — لا يوجد رصيد"><Ico n="phone" s={17} /></button></div>
                         {c.email && <div className="p5ct-grow"><small>البريد الإلكتروني</small><b dir="ltr">{c.email}</b><button type="button" onClick={() => toast.show('تم نسخ البريد ✓')} aria-label="نسخ"><Ico n="copy" s={17} /></button></div>}
                         {c.note && <div className="p5ct-grow"><small>ملاحظات</small><b>{c.note}</b></div>}
                     </div>
@@ -176,6 +177,7 @@ export const ContactsApp: React.FC<ScreenProps> = () => {
             </header>
             <div className="p5ct-scroll">
                 <div className="p5ct-search"><Ico n="search" s={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="بحث" dir="rtl" />{q && <button type="button" onClick={() => setQ('')} aria-label="مسح"><Ico n="x" s={14} /></button>}</div>
+                <div className="p5ct-nobalance"><Ico n="phone" s={14} /><span>لا يوجد رصيد — المكالمات غير متاحة</span></div>
 
                 {!q && (
                     <>
@@ -214,7 +216,7 @@ export const ContactsApp: React.FC<ScreenProps> = () => {
                                     <P1Avatar name={c.first} size={40} from={c.from} to={c.to} />
                                     <div><b>{c.first} {c.last}</b><small>{c.job}</small></div>
                                     {c.fav && <Ico n="star" s={13} filled style={{ color: '#f59e0b' }} />}
-                                    <button type="button" className="p5ct-callbtn" onClick={e => { e.stopPropagation(); startCall(c); }} aria-label="اتصال"><Ico n="phone" s={16} /></button>
+                                    <button type="button" className="p5ct-callbtn is-nobalance" onClick={e => { e.stopPropagation(); startCall(c); }} aria-label="اتصال — لا يوجد رصيد"><Ico n="phone" s={16} /></button>
                                 </div>
                             ))}
                         </div>
