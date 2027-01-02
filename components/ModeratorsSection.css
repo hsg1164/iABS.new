@@ -9,7 +9,7 @@
 .mods-page a{text-decoration:none}
 .mods-page h3,.mods-page h4,.mods-page p{margin:0}
 .mods-loading{height:420px;border:1px solid rgba(255,47,58,.3);border-radius:24px;background:linear-gradient(135deg,rgba(255,47,58,.08),rgba(8,4,4,.96));animation:mods-pulse 1.4s ease-in-out infinite}
-.mods-wrap{max-width:none;margin:0 auto;padding:8px 0 40px;display:grid;gap:14px}
+.mods-wrap{max-width:none;margin:0 auto;padding:8px 0 0;display:grid;gap:14px}
 
 .mods-page{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 .mods-page.is-visible{opacity:1;transform:none}

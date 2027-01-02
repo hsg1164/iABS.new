@@ -990,19 +990,21 @@ export default function App() {
                             </section>
                         )}
 
-                        {/* ===== DYNAMIC: SPONSORS + CLIPS ===== */}
-                        <section className="pt-12 md:pt-16">
-                            <Suspense fallback={<div className="min-h-[320px]" />}>
-                                <DeferredMount minHeight={320}>
-                                    <div className="grid lg:grid-cols-2 gap-8 items-start">
-                                        <Reveal><SponsorsSection sponsors={sponsors} /></Reveal>
-                                        <Reveal delay={100}><ClipsSection clips={clipsList} /></Reveal>
-                                    </div>
-                                </DeferredMount>
-                            </Suspense>
-                        </section>
+                        {/* ===== DYNAMIC: SPONSORS + CLIPS (only when there is content) ===== */}
+                        {(sponsors.length > 0 || clipsList.length > 0) && (
+                            <section className="pt-12 md:pt-16">
+                                <Suspense fallback={<div className="min-h-[320px]" />}>
+                                    <DeferredMount minHeight={320}>
+                                        <div className="grid lg:grid-cols-2 gap-8 items-start">
+                                            <Reveal><SponsorsSection sponsors={sponsors} /></Reveal>
+                                            <Reveal delay={100}><ClipsSection clips={clipsList} /></Reveal>
+                                        </div>
+                                    </DeferredMount>
+                                </Suspense>
+                            </section>
+                        )}
 
-                        {isFaqActive && (
+                        {isFaqActive && faqs.length > 0 && (
                             <div id="faq" className="pt-4 scroll-mt-28">
                                 <Suspense fallback={<div className="min-h-[220px]" />}>
                                     <DeferredMount minHeight={220}>
@@ -1012,7 +1014,7 @@ export default function App() {
                             </div>
                         )}
 
-                        <section id="stats-area" className="pt-12 md:pt-16 scroll-mt-28">
+                        <section id="stats-area" className="pt-3 md:pt-4 scroll-mt-28">
                             <Reveal><Suspense fallback={<div className="w-full h-40 rounded-[26px] border border-white/10 bg-white/[0.02] animate-pulse" />}>
                                 <DeferredMount minHeight={180}>
                                     <StatsSection lang={lang} no={sectionNo(nStats)} />
