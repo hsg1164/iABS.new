@@ -873,6 +873,19 @@ export default function App() {
         );
     }
 
+    /* Section numbering is computed from the sections actually visible so
+       conditional sections (Live Theater / Last Session) never leave gaps
+       or duplicate numbers. Hero is 00. */
+    const sectionNo = (n: number) => String(n).padStart(2, '0');
+    const nSocial = 1;
+    const nLive = 2;
+    const nCommunity = streamInfo.isLive ? 3 : 2;
+    const nSupport = nCommunity + 1;          // Support Center
+    const nSupporters = nSupport + 1;         // Top Supporters (inside SupportSection)
+    const nModerators = nSupporters + 1;      // Elite Workforce
+    const nSession = nModerators + 1;         // Last Session (offline only)
+    const nStats = nModerators + (streamInfo.isLive ? 1 : 2); // 07 in both modes
+
     return (
         <div id="home" className={`grain relative min-h-screen w-full overflow-x-hidden ${lang === 'ar' ? 'font-arabic' : 'font-sans'}`}>
             <>
@@ -901,7 +914,7 @@ export default function App() {
                         <section id="socials" className="pt-12 md:pt-16 scroll-mt-28">
                             <Suspense fallback={<div className="min-h-[220px]" />}>
                                 <DeferredMount minHeight={220}>
-                                    <SocialArena lang={lang} stats={rawStats} live={streamInfo} />
+                                    <SocialArena lang={lang} stats={rawStats} live={streamInfo} no={sectionNo(nSocial)} />
                                 </DeferredMount>
                             </Suspense>
                         </section>
@@ -914,7 +927,7 @@ export default function App() {
                                     style={{ background: 'radial-gradient(ellipse, rgba(255,45,45,0.16) 0%, transparent 68%)' }} />
                                 <div className="pointer-events-none absolute bottom-0 left-[5%] w-[300px] h-[180px] rounded-full"
                                     style={{ background: 'radial-gradient(ellipse, rgba(83,252,24,0.06) 0%, transparent 68%)' }} />
-                                <Reveal><SectionHeading no="02" title={t.theaterTitle} sub={`${streamInfo.viewers.toLocaleString()} ${t.viewers}`} en="LIVE THEATER" /></Reveal>
+                                <Reveal><SectionHeading no={sectionNo(nLive)} title={t.theaterTitle} sub={`${streamInfo.viewers.toLocaleString()} ${t.viewers}`} en="LIVE THEATER" /></Reveal>
                                 <div className="relative rounded-[30px] p-[1.5px] bg-gradient-to-b from-[#FF2D2D]/70 via-[#FF2D2D]/15 to-white/10 shadow-[0_30px_90px_rgba(255,45,45,0.22)]">
                                     <div className="absolute -inset-3 rounded-[36px] pointer-events-none"
                                         style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(255,45,45,0.14) 0%, transparent 70%)' }} />
@@ -996,7 +1009,7 @@ export default function App() {
                         <section className="pt-12 md:pt-16">
                             <Suspense fallback={<div className="min-h-[420px]" />}>
                                 <DeferredMount minHeight={420}>
-                                    <CommunityHQ lang={lang} stats={rawStats} no={streamInfo.isLive ? '03' : '02'} />
+                                    <CommunityHQ lang={lang} stats={rawStats} no={sectionNo(nCommunity)} />
                                 </DeferredMount>
                             </Suspense>
                         </section>
@@ -1005,7 +1018,7 @@ export default function App() {
                         <section id="support" className="pt-12 md:pt-16 scroll-mt-28">
                             <Suspense fallback={<div className="w-full h-72 rounded-[26px] border border-white/10 bg-white/[0.02] animate-pulse" />}>
                                 <DeferredMount minHeight={420}>
-                                    <SupportSection lang={lang} no={streamInfo.isLive ? '04' : '03'} />
+                                    <SupportSection lang={lang} no={sectionNo(nSupport)} />
                                 </DeferredMount>
                             </Suspense>
                         </section>
@@ -1014,7 +1027,7 @@ export default function App() {
                         <section id="moderators" className="scroll-mt-28">
                             <Suspense fallback={<div className="mods-page"><div className="mods-wrap"><div className="mods-loading" /></div></div>}>
                                 <DeferredMount minHeight={280}>
-                                    <ModeratorsSection lang={lang} />
+                                    <ModeratorsSection lang={lang} no={sectionNo(nModerators)} />
                                 </DeferredMount>
                             </Suspense>
                         </section>
@@ -1058,7 +1071,7 @@ export default function App() {
                             <section className="pt-12 md:pt-16">
                                 <Suspense fallback={<div className="min-h-[420px]" />}>
                                     <DeferredMount minHeight={420}>
-                                        <SessionReport lang={lang} />
+                                        <SessionReport lang={lang} no={sectionNo(nSession)} />
                                     </DeferredMount>
                                 </Suspense>
                             </section>
@@ -1089,7 +1102,7 @@ export default function App() {
                         <section id="stats-area" className="pt-12 md:pt-16 scroll-mt-28">
                             <Reveal><Suspense fallback={<div className="w-full h-40 rounded-[26px] border border-white/10 bg-white/[0.02] animate-pulse" />}>
                                 <DeferredMount minHeight={180}>
-                                    <StatsSection lang={lang} />
+                                    <StatsSection lang={lang} no={sectionNo(nStats)} />
                                 </DeferredMount>
                             </Suspense></Reveal>
                         </section>

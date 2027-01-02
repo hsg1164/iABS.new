@@ -8,6 +8,7 @@ interface SupportersHallProps {
   lang: Language;
   channelInfo: ChannelInfo;
   leaderboards: LeaderboardData;
+  no?: string;
 }
 
 type BoardKey = 'best' | 'week' | 'month';
@@ -34,7 +35,7 @@ const Crown = () => (
   </svg>
 );
 
-export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInfo, leaderboards }) => {
+export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInfo, leaderboards, no = '07' }) => {
   const ar = lang !== 'en';
   const rootRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<number>(0);
@@ -306,7 +307,7 @@ export const SupportersHall: React.FC<SupportersHallProps> = ({ lang, channelInf
         </section>
 
         <section className="sh rv">
-          <span className="num">03</span>
+          <span className="num">{no}</span>
           <div className="tx">
             <span className="tag">LEADERBOARD</span>
             <h2>{ar ? 'قاعة المتصدرين' : 'Leaderboard'}</h2>

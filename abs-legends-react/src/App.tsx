@@ -161,7 +161,7 @@ function ModalBody({ d, ranks, onStep, onClose, onCopy }: { key?: string | numbe
 }
 
 /* ===== التطبيق ===== */
-export default function App() {
+export default function App({ no = "08" }: { no?: string } = {}) {
   const [data, setData] = useState<Legend[]>([]);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<ModeKey>("h");
@@ -279,7 +279,7 @@ export default function App() {
       <div className="lgx">
       <main className="wrap">
         <div ref={headRef} className={"sh " + rv(headSeen)}>
-          <span className="num">05</span>
+          <span className="num">{no}</span>
           <div className="tx"><span className="tag">ACTIVITY BOARD</span><h2>لوحة المتفاعلين</h2><p>الأكثر تفاعلاً في جميع البثوث.</p></div>
           <span className="ln" />
         </div>

@@ -706,7 +706,7 @@ const Player: React.FC<{ item: PlayerItem; onClose: () => void; L: (a: string, e
 };
 
 /* ============================================================ */
-const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
+const ArchiveSection: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '09' }) => {
     const L = useCallback((ar: string, en: string) => lang === 'ar' ? ar : en, [lang]);
     const [vods, setVods] = useState<Vod[] | null>(ARCHIVE_VODS);
     const [clips, setClips] = useState<Clip[] | null>(ARCHIVE_CLIPS);
@@ -969,7 +969,7 @@ const ArchiveSection: React.FC<{ lang: Language }> = ({ lang }) => {
         const { ref, inView } = useInView<HTMLDivElement>();
         return (
             <div ref={ref} className={`sh rv ${inView ? 'in' : ''}`}>
-                <span className="num" aria-hidden="true">03</span>
+                <span className="num" aria-hidden="true">{no}</span>
                 <div className="tx">
                     <span className="tag">STREAM VAULT</span>
                     <h2>{L('مكتبة البثوث', 'Stream Vault')}</h2>

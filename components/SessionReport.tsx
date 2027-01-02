@@ -755,7 +755,7 @@ const Th: React.FC<{ h: number; thumb?: string; badges?: React.ReactNode; onPlay
 );
 
 /* ============================================================ */
-const SessionReport: React.FC<{ lang: Language }> = ({ lang }) => {
+const SessionReport: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '06' }) => {
     const L = useCallback((ar: string, en: string) => lang === 'ar' ? ar : en, [lang]);
     const rootRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -998,7 +998,7 @@ const SessionReport: React.FC<{ lang: Language }> = ({ lang }) => {
     return (
         <div className="absr" ref={rootRef}>
             <Rv className="session-head">
-                <span className="session-head-num" dir="ltr">04</span>
+                <span className="session-head-num" dir="ltr">{no}</span>
                 <div className="session-head-copy">
                     <span className="session-head-tag" dir="ltr">SESSION ECHO</span>
                     <h2>{L('صدى الجلسة الأخيرة', 'Echo of the Last Session')}</h2>

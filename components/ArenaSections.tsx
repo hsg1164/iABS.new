@@ -171,7 +171,7 @@ const rawOf = (p: Pl, s: ArenaStats): number | null => {
 /* ============================================================
    SOCIAL ARENA
    ============================================================ */
-export const SocialArena: React.FC<{ lang: Language; stats: ArenaStats; live?: ArenaLive }> = ({ lang, stats, live }) => {
+export const SocialArena: React.FC<{ lang: Language; stats: ArenaStats; live?: ArenaLive; no?: string }> = ({ lang, stats, live, no = '01' }) => {
     const ar = lang === 'ar';
     const [cat, setCat] = useState('all');
     const [srt, setSrt] = useState<'def' | 'n'>('def');
@@ -231,7 +231,7 @@ export const SocialArena: React.FC<{ lang: Language; stats: ArenaStats; live?: A
     return (
         <div className="absx" onMouseOver={onOver} onMouseOut={onOut}>
             <Rv className="sh">
-                <span className="num" dir="ltr">01</span>
+                <span className="num" dir="ltr">{no}</span>
                 <div className="tx">
                     <span className="tag" dir="ltr">SOCIAL ARENA</span>
                     <h2>{ar ? 'ساحة التواصل' : 'Social Arena'}</h2>

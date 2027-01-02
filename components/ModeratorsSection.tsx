@@ -140,7 +140,7 @@ const BannerImg: React.FC<{ src: string }> = ({ src }) => {
 const BASE = moderatorProfiles as Record<string, ModProfile>;
 const EMPTY: ModProfile = { name: '', handle: '', avatar: '', banner: '', bio: '', followers: null, live: false };
 
-const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
+const ModeratorsSection: React.FC<{ lang: Language; no?: string }> = ({ lang, no = '05' }) => {
   const ar = lang !== 'en';
   const pageRef = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
@@ -300,7 +300,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     <div ref={pageRef} className={`mods-page${entered ? ' is-visible' : ''}`} dir={ar ? 'rtl' : 'ltr'}>
       <div className="mods-wrap">
         <header className="mods-heading">
-          <span className="mods-number">04</span>
+          <span className="mods-number">{no}</span>
           <div>
             <b className="mods-tag">{ar ? 'طاقم النخبة' : 'ELITE CREW'}</b>
             <h2>{ar ? 'نخبة العاملين' : 'Elite Workforce'}</h2>
